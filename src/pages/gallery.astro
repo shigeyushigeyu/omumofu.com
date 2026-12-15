@@ -7,7 +7,11 @@ import '../styles/common.css';
 import { GALLERY_THEMES } from "../data/galleryThemes";
 ---
 
-<Layout>
+<Layout
+  title="おむもふ画廊"
+  description="おむもふ画廊へようこそ！リトルの世界観を表現したお写真やイラストをテーマ（アルバム）ごとに集めたギャラリーページです。"
+  dateModified="2026-12-15"
+>
   <AppBar title="おむもふ画廊" />
   
   <!-- ヒーローヘッダー -->
@@ -17,6 +21,10 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
       おむもふ画廊へようこそ！ここはリトルの世界観を表現したお写真やイラストをテーマ（アルバム）ごとに集めた場所だよ。気になるテーマを選んで覗いてみてね！<br>
       <small style="color: #e57373; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。</small>
     </p>
+    <div class="gallery-update-info">
+      <time datetime="2026-12-15" class="update-date">2026/12/15更新</time>
+      <span class="update-detail">ウェディング＋２枚</span>
+    </div>
   </header>
 
   <!-- アルバム（テーマ）一覧 -->
@@ -89,6 +97,28 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
     max-width: 700px;
     margin: 0 auto;
     line-height: 1.8;
+  }
+  .gallery-update-info {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 18px;
+    padding: 10px 22px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(140, 198, 63, 0.3);
+    border-radius: 16px;
+    color: #4a3e3d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .gallery-update-info .update-date {
+    font-weight: 800;
+    color: #72a331;
+    font-size: 0.9rem;
+  }
+  .gallery-update-info .update-detail {
+    font-weight: 700;
   }
 
   /* テーマカードグリッド */

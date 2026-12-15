@@ -456,7 +456,7 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     title: "ウェディング",
     desc: "純白のドレスと大きなおむつ。永遠の愛とバブみを感じる特別なシチュエーションだよ。",
     emoji: "💍",
-    coverImage: "001",
+    coverImage: "015",
     imageIds: [
       "001",
       "002",
@@ -472,6 +472,8 @@ export const GALLERY_THEMES: GalleryTheme[] = [
       "012",
       "013",
       "014",
+      "015",
+      "016",
     ],
   },
   {

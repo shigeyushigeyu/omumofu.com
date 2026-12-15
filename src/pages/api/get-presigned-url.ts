@@ -33,7 +33,7 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   try {
     const ip =
       request.headers.get('cf-connecting-ip') ||
@@ -70,14 +70,26 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       );
     }
 
-    const accountId = import.meta.env.R2_ACCOUNT_ID;
-    const accessKeyId = import.meta.env.R2_ACCESS_KEY_ID;
-    const secretAccessKey = import.meta.env.R2_SECRET_ACCESS_KEY;
-    const bucketName = import.meta.env.R2_BUCKET_NAME;
+    const runtimeEnv = (locals as { runtime?: { env?: Record<string, string | undefined> } })?.runtime?.env;
 
-    if (!accountId || !accessKeyId || !secretAccessKey || !bucketName) {
-      console.error("Missing R2 configuration in environment variables");
-      return new Response(JSON.stringify({ error: 'Server configuration error' }), { status: 500 });
+    const accountId = runtimeEnv?.R2_ACCOUNT_ID || import.meta.env.R2_ACCOUNT_ID;
+    const accessKeyId = runtimeEnv?.R2_ACCESS_KEY_ID || import.meta.env.R2_ACCESS_KEY_ID;
+    const secretAccessKey = runtimeEnv?.R2_SECRET_ACCESS_KEY || import.meta.env.R2_SECRET_ACCESS_KEY;
+    const bucketName = runtimeEnv?.R2_BUCKET_NAME || import.meta.env.R2_BUCKET_NAME;
+    const customDomain = runtimeEnv?.R2_PUBLIC_URL || import.meta.env.R2_PUBLIC_URL;
+
+    if (!accountId || !accessKeyId || !secretAccessKey || !bucketName || !customDomain) {
+      console.error("Missing R2 configuration in environment variables", {
+        hasAccountId: Boolean(accountId),
+        hasAccessKeyId: Boolean(accessKeyId),
+        hasSecretAccessKey: Boolean(secretAccessKey),
+        hasBucketName: Boolean(bucketName),
+        hasPublicUrl: Boolean(customDomain),
+      });
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      );
     }
 
     const s3 = new S3Client({
@@ -101,10 +113,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // 署名付きURLを生成 (15分有効に短縮して悪用リスクを低減)
     const url = await getSignedUrl(s3, command, { expiresIn: 900 });
     
-    const customDomain = import.meta.env.R2_PUBLIC_URL;
-    const publicUrl = customDomain 
-      ? `${customDomain}/${fileName}`
-      : `https://REPLACE_WITH_YOUR_R2_DEV_URL/${fileName}`;
+    const normalizedDomain = customDomain.replace(/\/+$/, '');
+    const publicUrl = `${normalizedDomain}/${fileName}`;
 
     return new Response(JSON.stringify({
       url,

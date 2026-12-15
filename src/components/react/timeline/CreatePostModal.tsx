@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { User } from 'firebase/auth';
 import { Camera, X, Loader2 } from 'lucide-react';
 import { uploadImageToR2 } from '../../../lib/uploadUtils';
@@ -19,6 +19,29 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ currentUser, o
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  useEffect(() => {
+    if (!uploading) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [uploading]);
+
+  const handleSafeClose = () => {
+    if (uploading) return;
+    onClose();
+  };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -86,7 +109,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ currentUser, o
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 2000,
       padding: '20px'
-    }} onClick={onClose}>
+    }} onClick={handleSafeClose}>
       
       <div style={{
         background: '#fff',
@@ -100,8 +123,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ currentUser, o
       }} onClick={e => e.stopPropagation()}>
         
         <button 
-          onClick={onClose}
-          style={{ position: 'absolute', top: '15px', right: '15px', background: 'none', border: 'none', cursor: 'pointer', color: '#888' }}
+          type="button"
+          onClick={handleSafeClose}
+          disabled={uploading}
+          style={{ position: 'absolute', top: '15px', right: '15px', background: 'none', border: 'none', cursor: uploading ? 'not-allowed' : 'pointer', color: '#888', opacity: uploading ? 0.5 : 1 }}
         >
           <X size={24} />
         </button>
@@ -134,7 +159,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ currentUser, o
                 <span style={{ color: '#d36ba6', fontWeight: 'bold' }}>画像をえらぶ</span>
               </>
             )}
-            <input type="file" ref={fileInputRef} onChange={handleImageChange} accept="image/*" style={{ display: 'none' }} />
+            <input
+              type="file"
+              ref={fileInputRef}
+              onClick={(e) => e.stopPropagation()}
+              onChange={handleImageChange}
+              accept="image/*"
+              style={{ display: 'none' }}
+            />
           </div>
 
           {/* Caption */}
