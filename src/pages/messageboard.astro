@@ -3,12 +3,53 @@
 import Layout from '../layouts/Layout.astro';
 import AppBar from "../components/shared/AppBar.astro";
 import '../styles/common.css';
+import { fetchRecentThreadsSSR } from '../lib/firestoreRest';
+
+const ssrThreads = await fetchRecentThreadsSSR(50);
+const latestModified = ssrThreads[0]?.latestPostAt || ssrThreads[0]?.createdAt;
+
+const threadItemListSchema = ssrThreads.length > 0 ? {
+  "@type": "CollectionPage",
+  "@id": "https://omumofu.com/messageboard#collection",
+  "url": "https://omumofu.com/messageboard",
+  "name": "おむつ掲示板 | おむもふ",
+  "inLanguage": "ja",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListOrder": "https://schema.org/ItemListOrderDescending",
+    "numberOfItems": ssrThreads.length,
+    "itemListElement": ssrThreads.slice(0, 30).map((t, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "name": t.title,
+      "url": `https://omumofu.com/thread/${encodeURIComponent(t.id)}`
+    }))
+  }
+} : undefined;
 ---
 
-<Layout title="おむもふ掲示板 - スレッド一覧">
+<Layout
+  title="おむつ掲示板"
+  description="おむもふのおむつ掲示板です。ABDL（Adult Baby / Diaper Lover）愛好家やリトル同士で、おすすめのおむつ情報や体験談、日常のちょっとした話題まで気軽にスレッドを立てて楽しく交流できます。"
+  dateModified={latestModified}
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "おむつ掲示板", url: "/messageboard" }
+  ]}
+  extraStructuredData={threadItemListSchema}
+>
   <AppBar />
   <main class="forum-container">
-    <h1>掲示板スレッド一覧</h1>
+    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
+      <a href="/">おむもふ</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">おむつ掲示板</span>
+    </nav>
+
+    <h1>おむつ掲示板</h1>
+    <p class="forum-lead">
+      ABDL（Adult Baby / Diaper Lover）愛好家やリトルのおともだち同士で、おすすめのおむつ情報・履き心地の体験談から日常のおしゃべりまで気軽にスレッドを立てて交流できる掲示板です🍼
+    </p>
 
     <!-- スレッド新規作成エリア（ログイン時のみ表示） -->
     <div id="create-thread-section" style="display: none;" class="card create-card">
@@ -30,10 +71,19 @@ import '../styles/common.css';
     <!-- エラー表示用 -->
     <p id="error-message" class="error-text" style="display: none;"></p>
 
-    <!-- スレッド一覧表示エリア -->
-    <div id="loading-spinner" class="spinner">読み込み中...</div>
-    <ul id="thread-list" class="thread-list" style="display: none;">
-      <!-- JavaScriptで動的に挿入されます -->
+    <!-- スレッド一覧表示エリア（SSRで初期出力し、クライアントJSでレス数・削除ボタンを更新） -->
+    <div id="loading-spinner" class="spinner" style={ssrThreads.length > 0 ? "display: none;" : undefined}>読み込み中...</div>
+    <ul id="thread-list" class="thread-list" style={ssrThreads.length > 0 ? undefined : "display: none;"}>
+      {ssrThreads.map((t) => (
+        <li class="thread-item" data-thread-id={t.id}>
+          <div class="thread-info">
+            <a href={`/thread/${encodeURIComponent(t.id)}`} class="thread-title-link">
+              <span class="thread-title-text">{t.title}</span>
+              <span class="thread-count"></span>
+            </a>
+          </div>
+        </li>
+      ))}
     </ul>
     <p id="no-threads-message" style="display: none;">スレッドがまだありません。</p>
   </main>
@@ -215,10 +265,32 @@ import '../styles/common.css';
     margin: 80px auto 40px; /* AppBar 64px を避けるためにマージン調整 */
     padding: 20px;
   }
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #7a6f6a;
+    margin-bottom: 12px;
+  }
+  .breadcrumb-nav a {
+    color: #6da828;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumb-nav a:hover {
+    text-decoration: underline;
+  }
   h1 {
     font-size: 2.2rem;
     color: #333;
-    margin-bottom: 30px;
+    margin-bottom: 12px;
+  }
+  .forum-lead {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: #5c524e;
+    margin: 0 0 24px;
   }
   .card {
     background: rgba(255, 255, 255, 0.9);

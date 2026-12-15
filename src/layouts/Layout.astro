@@ -1,117 +1,189 @@
 ---
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
 export interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
   datePublished?: string;
   dateModified?: string;
+  canonicalPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  extraStructuredData?: Record<string, any> | Array<Record<string, any>>;
 }
 
-const { title, description, datePublished, dateModified } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  ogType = 'website',
+  noindex = false,
+  datePublished,
+  dateModified,
+  canonicalPath,
+  breadcrumbs,
+  extraStructuredData,
+} = Astro.props;
 
 import '../styles/common.css';
-const defaultSiteTitle = "おむもふ | ABDL総合コミュニティ";
-const defaultSiteDescription = "おむもふはABDL（Adult Baby Diaper Lover）・リトルのためのやさしい総合コミュニティサイトです。おともだち検索・タイムライン・イベント・掲示板・画廊・シネマ・文庫で楽しく安心して交流できます。";
+const defaultSiteTitle = "おむもふ | ABDL・大人用おむつ愛好家とリトルの総合コミュニティ";
+const defaultSiteDescription = "おむもふはABDL（Adult Baby / Diaper Lover）愛好家・リトルのためのやさしい総合コミュニティサイトです。おむつ掲示板・おともだち検索・タイムライン・イベント/オフ会・画廊・シネマ・文庫で安心して楽しく交流できます。";
 
-const siteTitle = title ? `${title} | おむもふ` : defaultSiteTitle;
+const siteTitle = title
+  ? (title.endsWith('| おむもふ') ? title : `${title} | おむもふ`)
+  : defaultSiteTitle;
 const siteDescription = description || defaultSiteDescription;
 const siteUrl = "https://omumofu.com";
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
-const siteImage = "/assets/images/og-image.png";
+const normalizedPathname = canonicalPath ?? (
+  Astro.url.pathname !== '/' && Astro.url.pathname.endsWith('/')
+    ? Astro.url.pathname.slice(0, -1)
+    : Astro.url.pathname
+);
+const canonicalUrl = new URL(normalizedPathname, siteUrl).toString();
+
+const defaultOgImagePath = "/assets/images/og-image.jpg";
+const isDefaultOgImage = !image || image === defaultOgImagePath;
+const resolvedOgImage = image
+  ? (image.startsWith('http://') || image.startsWith('https://') ? image : new URL(image, siteUrl).toString())
+  : new URL(defaultOgImagePath, siteUrl).toString();
+const resolvedImageAlt = imageAlt || `${siteTitle} - ABDL総合コミュニティ おむもふ`;
 const twitterHandle = "@omumofu_com";
+
+const isHomePage = normalizedPathname === '/';
+const resolvedBreadcrumbs: BreadcrumbItem[] = breadcrumbs
+  ? breadcrumbs.map((b) => ({
+      name: b.name,
+      url: b.url.startsWith('http') ? b.url : new URL(b.url, siteUrl).toString(),
+    }))
+  : (!isHomePage && !noindex && title
+      ? [
+          { name: "おむもふ", url: siteUrl },
+          { name: title.replace(/\s*\|\s*おむもふ$/, ''), url: canonicalUrl },
+        ]
+      : []);
+
+const extraNodes = extraStructuredData
+  ? (Array.isArray(extraStructuredData) ? extraStructuredData : [extraStructuredData])
+  : [];
+
+const graphNodes: Record<string, any>[] = [
+  {
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    "url": siteUrl,
+    "name": "おむもふ",
+    "alternateName": ["おむもふ | ABDL総合コミュニティ", "Omumofu"],
+    "description": defaultSiteDescription,
+    "inLanguage": "ja"
+  },
+  {
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    "url": canonicalUrl,
+    "name": siteTitle,
+    "description": siteDescription,
+    "isPartOf": { "@id": `${siteUrl}/#website` },
+    "inLanguage": "ja",
+    ...(resolvedBreadcrumbs.length > 0 ? { "breadcrumb": { "@id": `${canonicalUrl}#breadcrumb` } } : {}),
+    ...(datePublished ? { "datePublished": datePublished } : {}),
+    ...(dateModified ? { "dateModified": dateModified } : {})
+  },
+  ...(resolvedBreadcrumbs.length > 0
+    ? [{
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        "itemListElement": resolvedBreadcrumbs.map((item, idx) => ({
+          "@type": "ListItem",
+          "position": idx + 1,
+          "name": item.name,
+          "item": item.url
+        }))
+      }]
+    : []),
+  ...(isHomePage
+    ? [{
+        "@type": "ItemList",
+        "name": "おむもふ メインナビゲーション",
+        "itemListElement": [
+          {
+            "@type": "SiteNavigationElement",
+            "position": 1,
+            "name": "おともだち検索",
+            "description": "こころのすがたやときめきスタイルから気のあうABDL・リトルのおともだちを探せます",
+            "url": `${siteUrl}/users`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 2,
+            "name": "おむもふタイムライン",
+            "description": "かわいいリトルのお写真やイラスト・日常を投稿して交流できるタイムライン",
+            "url": `${siteUrl}/timeline`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 3,
+            "name": "ABDLイベント・オフ会",
+            "description": "ABDL愛好家・リトル向けのイベント情報やオフ会の案内・主催登録",
+            "url": `${siteUrl}/events`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 4,
+            "name": "おむつ掲示板",
+            "description": "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる掲示板",
+            "url": `${siteUrl}/messageboard`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 5,
+            "name": "おむもふ画廊",
+            "description": "かわいい作品を集めた、ABDL・リトルのためのやさしいギャラリー",
+            "url": `${siteUrl}/gallery`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 6,
+            "name": "おむもふシネマ",
+            "description": "おむもふ動画を楽しめるシネマコーナー",
+            "url": `${siteUrl}/cinema`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 7,
+            "name": "おむもふ文庫",
+            "description": "ABDL・リトル向けの物語や小説が読める文庫コーナー",
+            "url": `${siteUrl}/literature`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 8,
+            "name": "ABDLとは",
+            "description": "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
+            "url": `${siteUrl}/aboutabdl`
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 9,
+            "name": "リトルについて",
+            "description": "リトルの世界やこころのすがた・楽しみ方についての紹介",
+            "url": `${siteUrl}/aboutlittle`
+          }
+        ]
+      }]
+    : []),
+  ...extraNodes
+];
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      "url": siteUrl,
-      "name": "おむもふ",
-      "alternateName": "おむもふ | ABDL総合コミュニティ",
-      "description": defaultSiteDescription,
-      "inLanguage": "ja"
-    },
-    {
-      "@type": "WebPage",
-      "@id": `${canonicalUrl}#webpage`,
-      "url": canonicalUrl,
-      "name": siteTitle,
-      "description": siteDescription,
-      "isPartOf": { "@id": `${siteUrl}/#website` },
-      "inLanguage": "ja",
-      ...(datePublished ? { "datePublished": datePublished } : {}),
-      ...(dateModified ? { "dateModified": dateModified } : {})
-    },
-    {
-      "@type": "ItemList",
-      "name": "おむもふ メインナビゲーション",
-      "itemListElement": [
-        {
-          "@type": "SiteNavigationElement",
-          "position": 1,
-          "name": "おともだち検索",
-          "description": "こころのすがたやときめきスタイルから気のあうリトルのおともだちを探せます",
-          "url": `${siteUrl}/users`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 2,
-          "name": "おむもふタイムライン",
-          "description": "かわいいリトルのお写真やイラストを投稿・交流できるタイムライン",
-          "url": `${siteUrl}/timeline`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 3,
-          "name": "おむもふイベント",
-          "description": "ABDL・リトル向けのイベント情報やオフ会の案内・主催登録",
-          "url": `${siteUrl}/events`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 4,
-          "name": "おむもふ掲示板",
-          "description": "たくさんのリトルのおともだちと気軽におしゃべりできる掲示板",
-          "url": `${siteUrl}/messageboard`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 5,
-          "name": "おむもふ画廊",
-          "description": "かわいい作品を集めた、リトルのためのやさしいギャラリー",
-          "url": `${siteUrl}/gallery`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 6,
-          "name": "おむもふシネマ",
-          "description": "おむもふ動画を楽しめるシネマコーナー",
-          "url": `${siteUrl}/cinema`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 7,
-          "name": "おむもふ文庫",
-          "description": "ABDL・リトル向けの物語や小説が読める文庫コーナー",
-          "url": `${siteUrl}/literature`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 8,
-          "name": "ABDLとは",
-          "description": "ABDL（Adult Baby Diaper Lover）についてのわかりやすい解説",
-          "url": `${siteUrl}/aboutabdl`
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 9,
-          "name": "リトルについて",
-          "description": "リトルの世界や楽しみ方についての紹介",
-          "url": `${siteUrl}/aboutlittle`
-        }
-      ]
-    }
-  ]
+  "@graph": graphNodes
 };
 ---
 
@@ -123,19 +195,29 @@ const structuredData = {
 
   <title>{siteTitle}</title>
   <meta name="description" content={siteDescription} />
-  <meta name="keywords" content="おむもふ, ABDL, Adult Baby, Diaper Lover, リトル, コミュニティ, おともだち検索, イベント, 掲示板" />
+  <meta name="keywords" content="おむもふ, ABDL, Adult Baby, Diaper Lover, おむつ掲示板, 大人用おむつ, リトル, コミュニティ, おともだち検索, オフ会, イベント" />
   <meta name="author" content="おむもふコミュニティ運営" />
+  {noindex ? (
+    <meta name="robots" content="noindex, nofollow" />
+  ) : (
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  )}
   <link rel="canonical" href={canonicalUrl} />
 
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content="おむもふ" />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:title" content={siteTitle} />
   <meta property="og:description" content={siteDescription} />
-  <meta property="og:image" content="https://omumofu.com/assets/images/og-image.png" />
+  <meta property="og:image" content={resolvedOgImage} />
+  {isDefaultOgImage && <meta property="og:image:width" content="1200" />}
+  {isDefaultOgImage && <meta property="og:image:height" content="630" />}
+  {isDefaultOgImage && <meta property="og:image:type" content="image/jpeg" />}
+  <meta property="og:image:alt" content={resolvedImageAlt} />
   {datePublished && <meta property="article:published_time" content={datePublished} />}
   {dateModified && <meta property="article:modified_time" content={dateModified} />}
 
@@ -143,12 +225,15 @@ const structuredData = {
   <meta name="twitter:site" content={twitterHandle} />
   <meta name="twitter:title" content={siteTitle} />
   <meta name="twitter:description" content={siteDescription} />
-  <meta name="twitter:image" content="https://omumofu.com/assets/images/og-image.png" />
+  <meta name="twitter:image" content={resolvedOgImage} />
+  <meta name="twitter:image:alt" content={resolvedImageAlt} />
 
-  <link rel="me" href="https://twitter.com/omumofu" />
+  <link rel="me" href="https://x.com/omumofu_com" />
   <link rel="me" href="https://www.instagram.com/omumofu" />
 
-  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  {!noindex && (
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  )}
 
   <slot name="head" />
   <meta name="generator" content="Astro" />

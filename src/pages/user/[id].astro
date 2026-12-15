@@ -6,11 +6,56 @@ import Layout from "../../layouts/Layout.astro";
 import AppBar from "../../components/shared/AppBar.astro";
 import '../../styles/common.css';
 import '../../styles/profile.css';
+import { fetchPublicUserSSR } from "../../lib/firestoreRest";
 
 const { id } = Astro.params;
+const ssrUser = id ? await fetchPublicUserSSR(id) : null;
+const isPublicUser = Boolean(ssrUser && ssrUser.searchable);
+
+if (!ssrUser) {
+  Astro.response.status = 404;
+}
+
+const pageTitle = isPublicUser && ssrUser
+  ? `${ssrUser.displayName}さんのプロフィール`
+  : "おともだちプロフィール";
+
+const bioExcerpt = isPublicUser && ssrUser?.bio
+  ? ssrUser.bio.replace(/\s+/g, ' ').trim().slice(0, 90)
+  : '';
+
+const pageDescription = isPublicUser && ssrUser
+  ? (bioExcerpt
+      ? `ABDL・リトルコミュニティ「おむもふ」の${ssrUser.displayName}さんのプロフィール：${bioExcerpt}`
+      : `ABDL・リトルコミュニティ「おむもふ」に参加している${ssrUser.displayName}さんのプロフィールページです。`)
+  : "おむもふのおともだちプロフィールページです。";
+
+const profileUrl = `https://omumofu.com/user/${encodeURIComponent(id || '')}`;
+const profileSchema = isPublicUser && ssrUser ? {
+  "@type": "ProfilePage",
+  "@id": `${profileUrl}#profilepage`,
+  "url": profileUrl,
+  "mainEntity": {
+    "@type": "Person",
+    "name": ssrUser.displayName,
+    ...(bioExcerpt ? { "description": bioExcerpt } : {}),
+    ...(ssrUser.profileImageUrl ? { "image": ssrUser.profileImageUrl } : {})
+  }
+} : undefined;
 ---
 
-<Layout title="おともだちプロフィール - おむもふ">
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogType="profile"
+  noindex={!isPublicUser}
+  breadcrumbs={isPublicUser && ssrUser ? [
+    { name: "おむもふ", url: "/" },
+    { name: "おともだち検索", url: "/users" },
+    { name: `${ssrUser.displayName}さん`, url: `/user/${encodeURIComponent(ssrUser.uid)}` }
+  ] : undefined}
+  extraStructuredData={profileSchema}
+>
   <Fragment slot="head">
     <link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&display=swap" rel="stylesheet" />
   </Fragment>

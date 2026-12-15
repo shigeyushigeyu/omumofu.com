@@ -5,22 +5,166 @@ export const prerender = false; // Cloudflare PagesのSSRで動かすため、�
 import Layout from '../../layouts/Layout.astro';
 import AppBar from "../../components/shared/AppBar.astro";
 import '../../styles/common.css';
+import { fetchThreadWithPostsSSR } from '../../lib/firestoreRest';
 
 const { id } = Astro.params;
+const ssrData = id ? await fetchThreadWithPostsSSR(id, 100) : null;
+
+if (!ssrData) {
+  Astro.response.status = 404;
+}
+
+const thread = ssrData?.thread;
+const ssrPosts = ssrData?.posts ?? [];
+const firstPost = ssrPosts[0];
+
+function summarizeText(text: string, maxLen = 95): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLen) return normalized;
+  return normalized.slice(0, maxLen) + '…';
+}
+
+function formatJstDate(iso?: string): string {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
+  } catch {
+    return '';
+  }
+}
+
+const pageTitle = thread
+  ? `${thread.title} - おむつ掲示板`
+  : 'スレッドが見つかりません - おむつ掲示板';
+
+const pageDescription = thread
+  ? (firstPost?.body
+      ? `「${thread.title}」のスレッド（おむもふ おむつ掲示板）：${summarizeText(firstPost.body, 95)}`
+      : `ABDL愛好家・リトルが集まる「おむもふ」のおむつ掲示板スレッド「${thread.title}」です。おむつ情報や体験談・雑談を気軽に書き込んで交流できます。`)
+  : '指定された掲示板スレッドは存在しないか削除されました。';
+
+const threadUrl = `https://omumofu.com/thread/${encodeURIComponent(id || '')}`;
+const publishedIso = thread?.createdAt || firstPost?.createdAt;
+const modifiedIso = thread?.latestPostAt || ssrPosts[ssrPosts.length - 1]?.createdAt || publishedIso;
+
+const firstAuthorId = firstPost?.authorId || thread?.authorId;
+const firstAuthorName = firstPost?.authorName || thread?.authorName || '名無しさん';
+const firstAuthorUrl = firstAuthorId && firstAuthorId !== 'legacy_anonymous'
+  ? `https://omumofu.com/user/${encodeURIComponent(firstAuthorId)}`
+  : undefined;
+
+const discussionSchema = thread ? {
+  "@type": "DiscussionForumPosting",
+  "@id": `${threadUrl}#discussion`,
+  "url": threadUrl,
+  "mainEntityOfPage": threadUrl,
+  "headline": thread.title,
+  "text": firstPost?.body || thread.title,
+  "inLanguage": "ja",
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "@id": "https://omumofu.com/messageboard#collection",
+    "name": "おむつ掲示板 | おむもふ",
+    "url": "https://omumofu.com/messageboard"
+  },
+  "author": {
+    "@type": "Person",
+    "name": firstAuthorName,
+    ...(firstAuthorUrl ? { "url": firstAuthorUrl } : {})
+  },
+  ...(publishedIso ? { "datePublished": publishedIso } : {}),
+  ...(modifiedIso ? { "dateModified": modifiedIso } : {}),
+  "interactionStatistic": {
+    "@type": "InteractionCounter",
+    "interactionType": "https://schema.org/CommentAction",
+    "userInteractionCount": Math.max(0, ssrPosts.length - 1)
+  },
+  ...(ssrPosts.length > 1 ? {
+    "comment": ssrPosts.slice(1, 26).map((p) => ({
+      "@type": "Comment",
+      "text": p.body,
+      "author": {
+        "@type": "Person",
+        "name": p.authorName || "名無しさん",
+        ...(p.authorId && p.authorId !== 'legacy_anonymous'
+          ? { "url": `https://omumofu.com/user/${encodeURIComponent(p.authorId)}` }
+          : {})
+      },
+      ...(p.createdAt ? { "datePublished": p.createdAt } : {})
+    }))
+  } : {})
+} : undefined;
 ---
 
-<Layout title="スレッド詳細 - おむもふ">
-  <AppBar title="おむもふ掲示板" />
-  <main class="thread-container" id="thread-page" data-thread-id={id}>
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogType={thread ? "article" : "website"}
+  noindex={!thread}
+  datePublished={publishedIso}
+  dateModified={modifiedIso}
+  breadcrumbs={thread ? [
+    { name: "おむもふ", url: "/" },
+    { name: "おむつ掲示板", url: "/messageboard" },
+    { name: thread.title, url: `/thread/${encodeURIComponent(thread.id)}` }
+  ] : undefined}
+  extraStructuredData={discussionSchema}
+>
+  <AppBar title="おむつ掲示板" />
+  <main class="thread-container" id="thread-page" data-thread-id={id} data-ssr-loaded={thread ? "true" : "false"}>
+    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
+      <a href="/">おむもふ</a>
+      <span aria-hidden="true">›</span>
+      <a href="/messageboard">おむつ掲示板</a>
+      {thread && (
+        <>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{thread.title}</span>
+        </>
+      )}
+    </nav>
+
     <!-- スレッドタイトル -->
-    <h1 id="thread-title">スレッドを読み込み中...</h1>
+    <h1 id="thread-title">{thread ? thread.title : '指定されたスレッドが見つかりませんでした'}</h1>
     
     <!-- エラーメッセージ -->
     <p id="error-message" class="error-text" style="display: none;"></p>
 
-    <!-- 投稿一覧 -->
+    <!-- 投稿一覧（SSRで初期出力し、クライアントのonSnapshot接続後にリアルタイム同期） -->
     <div id="posts-container" class="posts-container">
-      <p id="loading-posts">投稿を読み込み中...</p>
+      {thread ? (
+        ssrPosts.length > 0 ? (
+          ssrPosts.map((post, index) => {
+            const authorName = post.authorName || '名無しさん';
+            const authorId = post.authorId || '';
+            const dateStr = formatJstDate(post.createdAt);
+            return (
+              <div class="post" id={`post-${post.id}`}>
+                <p class="post-header">
+                  <strong>
+                    {index + 1}.{' '}
+                    {authorId && authorId !== 'legacy_anonymous' ? (
+                      <a href={`/user/${encodeURIComponent(authorId)}`} class="profile-link" title={`${authorName}のプロフィール`}>
+                        {authorName}
+                      </a>
+                    ) : (
+                      authorName
+                    )}
+                  </strong>
+                  {dateStr && (
+                    <> - <span class="post-date">{dateStr}</span></>
+                  )}
+                </p>
+                <p class="post-body-text" style="white-space: pre-wrap;">{post.body}</p>
+              </div>
+            );
+          })
+        ) : (
+          <p class="no-posts">まだ投稿がありません。最初の投稿を書き込んでみましょう！</p>
+        )
+      ) : (
+        <p id="loading-posts">お探しのスレッドは削除されたか、URLが間違っている可能性があります。</p>
+      )}
     </div>
 
     <hr class="separator" />
@@ -47,7 +191,7 @@ const { id } = Astro.params;
     </div>
     
     <div class="navigation-links">
-      <a href="/messageboard" class="back-link">掲示板一覧に戻る</a>
+      <a href="/messageboard" class="back-link">おむつ掲示板一覧に戻る</a>
     </div>
   </main>
 </Layout>
@@ -291,8 +435,10 @@ const { id } = Astro.params;
       .replace(/'/g, '&#039;');
   }
 
-  // 初期化実行
-  loadThreadInfo();
+  // 初期化実行（SSRでタイトル取得済みの場合は余分なFirestore読み取りを省略）
+  if (threadPage.dataset.ssrLoaded !== 'true') {
+    loadThreadInfo();
+  }
 </script>
 
 <style>
@@ -300,6 +446,23 @@ const { id } = Astro.params;
     max-width: 800px;
     margin: 80px auto 40px; /* AppBar 64px を避けるためにマージン調整 */
     padding: 20px;
+  }
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #7a6f6a;
+    margin-bottom: 12px;
+  }
+  .breadcrumb-nav a {
+    color: #6da828;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumb-nav a:hover {
+    text-decoration: underline;
   }
   h1 {
     font-size: 2rem;

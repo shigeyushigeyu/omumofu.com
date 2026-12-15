@@ -8,15 +8,78 @@ import { EventComments } from './EventComments';
 import { EventLikeButton } from './EventLikeButton';
 import { useAuth } from '../../hooks/useAuth';
 
-interface EventDetailProps {
-  eventId: string;
+interface InitialEventInput {
+  id: string;
+  organizerId?: string;
+  title: string;
+  description?: string;
+  startDate?: string | Date;
+  endDate?: string | Date;
+  location?: string;
+  coverImageUrl?: string;
+  contents?: Array<{ id: string; type: 'text' | 'image'; value: string }>;
+  maxAttendees?: number;
+  currentAttendees?: number;
+  status?: 'open' | 'full' | 'closed';
+  likeCount?: number;
+  commentCount?: number;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
 }
 
-export const EventDetail: React.FC<EventDetailProps> = ({ eventId }) => {
+interface EventDetailProps {
+  eventId: string;
+  initialEvent?: InitialEventInput | null;
+  initialOrganizer?: { uid: string; displayName: string; profileImageUrl?: string } | null;
+}
+
+function toSafeDate(d?: string | Date | null): Date | null {
+  if (!d) return null;
+  const parsed = d instanceof Date ? d : new Date(d);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function hydrateInitialEvent(raw?: InitialEventInput | null): EventModel | null {
+  if (!raw) return null;
+  const now = new Date();
+  return {
+    id: raw.id,
+    organizerId: raw.organizerId || '',
+    title: raw.title,
+    description: raw.description || '',
+    startDate: toSafeDate(raw.startDate) || now,
+    endDate: toSafeDate(raw.endDate) || toSafeDate(raw.startDate) || now,
+    location: raw.location || '',
+    coverImageUrl: raw.coverImageUrl,
+    contents: raw.contents || [],
+    maxAttendees: raw.maxAttendees ?? 0,
+    currentAttendees: raw.currentAttendees ?? 0,
+    status: raw.status || 'open',
+    likeCount: raw.likeCount ?? 0,
+    commentCount: raw.commentCount ?? 0,
+    createdAt: toSafeDate(raw.createdAt) || now,
+    updatedAt: toSafeDate(raw.updatedAt) || now,
+  };
+}
+
+export const EventDetail: React.FC<EventDetailProps> = ({ eventId, initialEvent, initialOrganizer }) => {
   const { currentUser } = useAuth();
-  const [event, setEvent] = useState<EventModel | null>(null);
-  const [organizer, setOrganizer] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<EventModel | null>(() => hydrateInitialEvent(initialEvent));
+  const [organizer, setOrganizer] = useState<UserProfile | null>(() =>
+    initialOrganizer
+      ? ({
+          uid: initialOrganizer.uid,
+          displayName: initialOrganizer.displayName,
+          profileImageUrl: initialOrganizer.profileImageUrl || '',
+          bio: '',
+          tags: [],
+          privacySettings: { searchable: true, chatAcceptance: 'all' },
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as UserProfile)
+      : null
+  );
+  const [loading, setLoading] = useState(!initialEvent);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -127,8 +190,8 @@ export const EventDetail: React.FC<EventDetailProps> = ({ eventId }) => {
             <div>
               <p className="font-bold mb-1">日時</p>
               <p>
-                {event.startDate && format(event.startDate, 'yyyy年MM月dd日 (E) HH:mm', { locale: ja })}<br />
-                〜 {event.endDate && format(event.endDate, 'MM月dd日 (E) HH:mm', { locale: ja })}
+                {toSafeDate(event.startDate) && format(toSafeDate(event.startDate)!, 'yyyy年MM月dd日 (E) HH:mm', { locale: ja })}<br />
+                〜 {toSafeDate(event.endDate) && format(toSafeDate(event.endDate)!, 'MM月dd日 (E) HH:mm', { locale: ja })}
               </p>
             </div>
           </div>
