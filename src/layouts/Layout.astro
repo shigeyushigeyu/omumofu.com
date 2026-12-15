@@ -34,7 +34,7 @@ const {
 
 import '../styles/common.css';
 const defaultSiteTitle = "おむもふ | ABDL・大人用おむつ愛好家とリトルの総合コミュニティ";
-const defaultSiteDescription = "おむもふはABDL（Adult Baby / Diaper Lover）愛好家・リトルのためのやさしい総合コミュニティサイトです。おむつ掲示板・おともだち検索・タイムライン・イベント/オフ会・画廊・シネマ・文庫で安心して楽しく交流できます。";
+const defaultSiteDescription = "おむもふはABDL（Adult Baby / Diaper Lover）愛好家・リトルのためのやさしい総合コミュニティサイトです。おともだち検索・おむつタイムライン・おむつイベント・おむつ掲示板・おむつ画廊・おむつシネマ・おむつ文庫で安心して楽しく交流できます。";
 
 const siteTitle = title
   ? (title.endsWith('| おむもふ') ? title : `${title} | おむもふ`)
@@ -122,15 +122,15 @@ const graphNodes: Record<string, any>[] = [
           {
             "@type": "SiteNavigationElement",
             "position": 2,
-            "name": "おむもふタイムライン",
-            "description": "かわいいリトルのお写真やイラスト・日常を投稿して交流できるタイムライン",
+            "name": "おむつタイムライン",
+            "description": "かわいいリトルのおむつ写真やイラスト・日常を投稿して交流できるタイムライン",
             "url": `${siteUrl}/timeline`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 3,
-            "name": "ABDLイベント・オフ会",
-            "description": "ABDL愛好家・リトル向けのイベント情報やオフ会の案内・主催登録",
+            "name": "おむつイベント",
+            "description": "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の案内・主催登録",
             "url": `${siteUrl}/events`
           },
           {
@@ -143,22 +143,22 @@ const graphNodes: Record<string, any>[] = [
           {
             "@type": "SiteNavigationElement",
             "position": 5,
-            "name": "おむもふ画廊",
-            "description": "かわいい作品を集めた、ABDL・リトルのためのやさしいギャラリー",
+            "name": "おむつ画廊",
+            "description": "かわいいおむつ作品を集めた、ABDL・リトルのためのやさしいギャラリー",
             "url": `${siteUrl}/gallery`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 6,
-            "name": "おむもふシネマ",
-            "description": "おむもふ動画を楽しめるシネマコーナー",
+            "name": "おむつシネマ",
+            "description": "ABDL・リトルのおむつ動画を楽しめるシネマコーナー",
             "url": `${siteUrl}/cinema`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 7,
-            "name": "おむもふ文庫",
-            "description": "ABDL・リトル向けの物語や小説が読める文庫コーナー",
+            "name": "おむつ文庫",
+            "description": "ABDL・リトル向けのおむつ物語や小説・体験談が読める文庫コーナー",
             "url": `${siteUrl}/literature`
           },
           {
@@ -195,7 +195,7 @@ const structuredData = {
 
   <title>{siteTitle}</title>
   <meta name="description" content={siteDescription} />
-  <meta name="keywords" content="おむもふ, ABDL, Adult Baby, Diaper Lover, おむつ掲示板, 大人用おむつ, リトル, コミュニティ, おともだち検索, オフ会, イベント" />
+  <meta name="keywords" content="おむもふ, ABDL, Adult Baby, Diaper Lover, おむつタイムライン, おむつイベント, おむつ掲示板, おむつ画廊, おむつシネマ, おむつ文庫, 大人用おむつ, リトル, コミュニティ, おともだち検索, オフ会" />
   <meta name="author" content="おむもふコミュニティ運営" />
   {noindex ? (
     <meta name="robots" content="noindex, nofollow" />

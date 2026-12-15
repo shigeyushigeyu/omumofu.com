@@ -2,12 +2,15 @@
 // src/components/sections/hero.astro
 ---
 <div class="hero-box">
-  <p class="catchphrase">🍼 ABDL・リトル総合コミュニティサイト 🧸</p>
   <div class="image-wrapper hero-image-wrapper">
-    <img 
-      src="/assets/images/hero.png" 
-      alt="おむもふ ABDL総合コミュニティサイト" 
-      style="width: 100%; border-radius: 16px; box-shadow: 0 4px 12px rgba(240, 120, 180, 0.2);" 
+    <img
+      src="/assets/images/hero.webp"
+      alt="おむもふ - ABDL（Adult Baby / Diaper Lover）・おむつ愛好家とリトルのためのやさしい総合コミュニティサイト"
+      width="1200"
+      height="675"
+      fetchpriority="high"
+      decoding="async"
+      class="hero-main-img"
     />
   </div>
 
@@ -30,13 +33,16 @@
     text-align: center;
     margin-bottom: 1.5rem;
   }
-  .hero-box .catchphrase {
-    margin: 0 0 1rem 0;
-    font-size: 1.2rem;
-  }
   .hero-image-wrapper {
     margin-top: 0 !important;
     margin-bottom: 1.25rem;
+  }
+  .hero-main-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(240, 120, 180, 0.2);
   }
   .hero-box .welcome-message {
     margin: 0 0 1rem 0;

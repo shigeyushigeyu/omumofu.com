@@ -28,8 +28,8 @@ function buildEventSummary(ev: NonNullable<typeof ssrEvent>): string {
 }
 
 const pageTitle = ssrEvent
-  ? `${ssrEvent.title} - ABDLイベント・オフ会`
-  : 'イベントが見つかりません - ABDLイベント・オフ会';
+  ? `${ssrEvent.title} - おむつイベント`
+  : 'イベントが見つかりません - おむつイベント';
 
 const pageDescription = ssrEvent
   ? buildEventSummary(ssrEvent)
@@ -93,14 +93,14 @@ const initialOrganizer = ssrEvent?.organizerId
   title={pageTitle}
   description={pageDescription}
   image={ssrEvent?.coverImageUrl}
-  imageAlt={ssrEvent ? `${ssrEvent.title} - おむもふABDLイベント` : undefined}
+  imageAlt={ssrEvent ? `${ssrEvent.title} - おむつイベント | おむもふ` : undefined}
   ogType={ssrEvent ? "article" : "website"}
   noindex={!ssrEvent}
   datePublished={ssrEvent?.createdAt}
   dateModified={ssrEvent?.updatedAt || ssrEvent?.createdAt}
   breadcrumbs={ssrEvent ? [
     { name: "おむもふ", url: "/" },
-    { name: "ABDLイベント・オフ会", url: "/events" },
+    { name: "おむつイベント", url: "/events" },
     { name: ssrEvent.title, url: `/events/${encodeURIComponent(ssrEvent.id)}` }
   ] : undefined}
   extraStructuredData={eventSchema}

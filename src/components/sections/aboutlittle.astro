@@ -1,16 +1,19 @@
 ---
-
+// src/components/sections/aboutlittle.astro
 ---
 <section class="aboutlittle">
-  <h2><a href="/aboutlittle">リトルとは？</a></h2>
-  <p>もう一人のわたしをさがそう</p>
+  <h2><a href="/aboutlittle">リトルについて</a></h2>
+  <p>もう一人のわたしをさがそう。<br />こころのすがた（自認タイプ）とときめきスタイルの紹介ガイド🧸</p>
   <div class="image-wrapper">
-      <a href="/aboutlittle" style="display: block; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-        <img 
-          src="/assets/images/aboutlittle.png" 
-          alt="リトルとは？" 
-          style="width: 100%; border-radius: 12px; box-shadow: 0 4px 10px rgba(240, 120, 180, 0.25);" 
-        />
-      </a>
+    <a href="/aboutlittle" class="section-banner-link">
+      <img
+        src="/assets/images/aboutlittle.webp"
+        alt="リトルについて - こころのすがたとときめきスタイルの紹介"
+        width="1000"
+        height="562"
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
   </div>
 </section>

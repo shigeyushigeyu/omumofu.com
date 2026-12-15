@@ -32,7 +32,10 @@ const quickNavItems = [
 
   <div class="fixed-background"></div>
   <main class="home-main">
-    <h1>おむもふ</h1>
+    <h1 class="home-hero-heading">
+      <span class="home-hero-brand">おむもふ</span>
+      <span class="home-hero-tagline">🍼 ABDL・おむつ愛好家とリトルの総合コミュニティ 🧸</span>
+    </h1>
     <Hero />
 
     <!-- SEO & ユーザビリティ向上のためのメインナビゲーション -->
@@ -50,14 +53,14 @@ const quickNavItems = [
       </ul>
     </nav>
 
-    <!-- 各コーナーのセクション一覧（1セクション＝1カード枠で「見出し→説明→画像」のまとまりを明確化） -->
+    <!-- 各コーナーのセクション一覧（quickNavItems と同じ順序・名称に統一） -->
     <div class="home-sections-stack">
       <Users />
       <Timeline />
       <Events />
+      <SectionMessageBoard />
       <Gallery />
       <Cinema />
-      <SectionMessageBoard />
       <Literature />
       <AboutABDL />
       <AboutLittle />
@@ -66,15 +69,9 @@ const quickNavItems = [
     <footer class="home-footer">
       <nav aria-label="フッターナビゲーション">
         <ul class="footer-links">
-          <li><a href="/users">おともだち検索</a></li>
-          <li><a href="/timeline">タイムライン</a></li>
-          <li><a href="/events">イベント</a></li>
-          <li><a href="/messageboard">掲示板</a></li>
-          <li><a href="/gallery">画廊</a></li>
-          <li><a href="/cinema">シネマ</a></li>
-          <li><a href="/literature">文庫</a></li>
-          <li><a href="/aboutabdl">ABDLとは</a></li>
-          <li><a href="/aboutlittle">リトルについて</a></li>
+          {quickNavItems.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
           <li><a href="/sitemap">サイトマップ</a></li>
         </ul>
       </nav>
@@ -86,6 +83,28 @@ const quickNavItems = [
   .home-main {
     margin-top: 84px;
     padding: 2rem 1.5rem;
+  }
+
+  .home-hero-heading {
+    margin: 0 0 1.2rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .home-hero-brand {
+    display: block;
+    font-size: 2.8rem;
+    line-height: 1.25;
+  }
+
+  .home-hero-tagline {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #d06d9c;
+    line-height: 1.5;
   }
 
   @media screen and (min-width: 640px) {
@@ -215,14 +234,27 @@ const quickNavItems = [
     color: #7d5b6b;
   }
 
-  /* カード内の画像は説明文のすぐ下に配置（従来の margin-top: 2rem を解消） */
+  /* カード内の画像は説明文のすぐ下に配置（CLS防止のため width:100% / height:auto） */
   .home-sections-stack :global(section .image-wrapper) {
     margin-top: 0.5rem;
   }
 
-  .home-sections-stack :global(section .image-wrapper img) {
+  .home-sections-stack :global(section .section-banner-link) {
     display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .home-sections-stack :global(section .section-banner-link:hover) {
+    transform: scale(1.02);
+  }
+
+  .home-sections-stack :global(section .image-wrapper img) {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
     border: 2px solid #ffe0e6;
+    box-shadow: 0 4px 10px rgba(240, 120, 180, 0.25);
   }
 
   .home-footer {
