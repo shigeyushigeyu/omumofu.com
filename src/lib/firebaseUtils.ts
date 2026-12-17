@@ -50,6 +50,13 @@ export const getUserProfile = async (uid: string, forceRefresh: boolean = false)
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         const data = docSnap.data();
+        if (data?.privacySettings?.searchable !== true) {
+          const currentUid = (await import('./firebase')).auth.currentUser?.uid;
+          if (currentUid !== uid) {
+            userProfileCache.set(uid, null);
+            return null;
+          }
+        }
         const profile: UserProfile = {
           uid: docSnap.id,
           displayName: data.displayName || '',
@@ -59,7 +66,7 @@ export const getUserProfile = async (uid: string, forceRefresh: boolean = false)
           kokoro: data.kokoro || '',
           tokimeki: Array.isArray(data.tokimeki) ? data.tokimeki : [],
           privacySettings: {
-            searchable: data.privacySettings?.searchable ?? true,
+            searchable: data.privacySettings?.searchable === true,
             chatAcceptance: data.privacySettings?.chatAcceptance ?? 'all',
           },
           createdAt: toDate(data.createdAt),
@@ -70,7 +77,11 @@ export const getUserProfile = async (uid: string, forceRefresh: boolean = false)
       }
       userProfileCache.set(uid, null);
       return null;
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.code === 'permission-denied') {
+        userProfileCache.set(uid, null);
+        return null;
+      }
       console.error("Error fetching user profile:", error);
       throw error;
     } finally {
@@ -316,7 +327,6 @@ export const checkHasLiked = async (postId: string, userId: string): Promise<boo
 export const createComment = async (postId: string, authorId: string, content: string): Promise<string> => {
   let docRef;
   try {
-    console.log("Attempting to addDoc for comment...");
     docRef = await addDoc(collection(db, 'posts', postId, 'comments'), {
       postId,
       authorId,
@@ -324,17 +334,14 @@ export const createComment = async (postId: string, authorId: string, content: s
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    console.log("addDoc succeeded with ID:", docRef.id);
   } catch (error) {
     console.error("Error in addDoc (comments):", error);
     throw error;
   }
   
   try {
-    console.log("Attempting to updateDoc for post commentCount...");
     const postRef = doc(db, 'posts', postId);
     await updateDoc(postRef, { commentCount: increment(1), updatedAt: serverTimestamp() });
-    console.log("updateDoc succeeded");
     return docRef.id;
   } catch (error) {
     console.error("Error in updateDoc (posts):", error);

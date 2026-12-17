@@ -15,15 +15,15 @@ import Users from '../components/sections/users.astro';
 import Hero from '../components/sections/hero.astro';
 
 const quickNavItems = [
-  { icon: "🍼", label: "おともだち検索", href: "/users" },
-  { icon: "🎀", label: "おむつタイムライン", href: "/timeline" },
-  { icon: "🎪", label: "おむつイベント", href: "/events" },
+  { icon: "🧷", label: "ABDLとは", href: "/aboutabdl" },
+  { icon: "🧸", label: "リトルについて", href: "/aboutlittle" },
   { icon: "📝", label: "おむつ掲示板", href: "/messageboard" },
+  { icon: "🎪", label: "おむつイベント", href: "/events" },
   { icon: "🖼️", label: "おむつ画廊", href: "/gallery" },
   { icon: "🎬", label: "おむつシネマ", href: "/cinema" },
   { icon: "📖", label: "おむつ文庫", href: "/literature" },
-  { icon: "🧷", label: "ABDLとは", href: "/aboutabdl" },
-  { icon: "🧸", label: "リトルについて", href: "/aboutlittle" },
+  { icon: "🎀", label: "おむつタイムライン", href: "/timeline", nofollow: true },
+  { icon: "🍼", label: "おともだち検索", href: "/users", nofollow: true },
 ];
 ---
 
@@ -44,7 +44,7 @@ const quickNavItems = [
       <ul class="home-quick-nav-list">
         {quickNavItems.map((item) => (
           <li>
-            <a href={item.href} class="home-quick-nav-pill">
+            <a href={item.href} rel={item.nofollow ? "nofollow" : undefined} class="home-quick-nav-pill">
               <span aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
             </a>
@@ -55,22 +55,22 @@ const quickNavItems = [
 
     <!-- 各コーナーのセクション一覧（quickNavItems と同じ順序・名称に統一） -->
     <div class="home-sections-stack">
-      <Users />
-      <Timeline />
-      <Events />
+      <AboutABDL />
+      <AboutLittle />
       <SectionMessageBoard />
+      <Events />
       <Gallery />
       <Cinema />
       <Literature />
-      <AboutABDL />
-      <AboutLittle />
+      <Timeline />
+      <Users />
     </div>
 
     <footer class="home-footer">
       <nav aria-label="フッターナビゲーション">
         <ul class="footer-links">
           {quickNavItems.map((item) => (
-            <li><a href={item.href}>{item.label}</a></li>
+            <li><a href={item.href} rel={item.nofollow ? "nofollow" : undefined}>{item.label}</a></li>
           ))}
           <li><a href="/sitemap">サイトマップ</a></li>
         </ul>

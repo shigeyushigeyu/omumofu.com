@@ -1,17 +1,49 @@
 ---
+export const prerender = false;
+
 import Layout from '../../layouts/Layout.astro';
 import AppBar from '../../components/shared/AppBar.astro';
 import { EventList } from '../../components/react/EventList';
+import { fetchRecentEventsSSR } from '../../lib/firestoreRest';
 import '../../styles/profile.css';
+
+const ssrEvents = await fetchRecentEventsSSR(50);
+const latestModified = ssrEvents[0]?.updatedAt || ssrEvents[0]?.createdAt;
+
+const eventCollectionSchema = ssrEvents.length > 0 ? {
+  "@type": "CollectionPage",
+  "@id": "https://omumofu.com/events#collection",
+  "url": "https://omumofu.com/events",
+  "name": "おむつイベント | おむもふ",
+  "inLanguage": "ja",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListOrder": "https://schema.org/ItemListOrderDescending",
+    "numberOfItems": ssrEvents.length,
+    "itemListElement": ssrEvents.slice(0, 30).map((ev, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "name": ev.title,
+      "url": `https://omumofu.com/events/${encodeURIComponent(ev.id)}`
+    }))
+  }
+} : undefined;
 ---
 
 <Layout
-  title="おむつイベント"
-  description="おむもふのおむつイベント一覧です。ABDL（Adult Baby / Diaper Lover）愛好家やリトル向けのイベント・オフ会・交流会の開催情報チェックや、新しいおむつイベントの主催登録ができます。"
+  title="おむつイベント・オフ会一覧"
+  description="おむもふのおむつイベント・オフ会一覧です。ABDL（Adult Baby / Diaper Lover）愛好家やリトル向けのイベント・交流会の開催情報チェックや、新しいおむつイベントの主催登録ができます。"
+  image="/assets/images/events.webp"
+  dateModified={latestModified}
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "おむつイベント", url: "/events" }
+  ]}
+  extraStructuredData={eventCollectionSchema}
 >
-  <AppBar title="イベント一覧" />
+  <AppBar title="おむつイベント" />
   
-  <div class="min-h-screen pt-10 pb-20">
-    <EventList client:load />
-  </div>
+  <main class="min-h-screen pt-14 pb-20" style="max-width: none; background: transparent; border: none; box-shadow: none; padding-left: 0; padding-right: 0; margin: 0;">
+    <EventList initialEvents={ssrEvents} client:load />
+  </main>
 </Layout>

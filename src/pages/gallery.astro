@@ -12,13 +12,13 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
   description="おむもふのおむつ画廊です。ABDL（Adult Baby / Diaper Lover）愛好家やリトルの世界観を表現したかわいいおむつ写真やイラストを、テーマ（アルバム）ごとに集めたギャラリーページです。"
   dateModified="2026-12-15"
 >
-  <AppBar title="おむもふ画廊" />
+  <AppBar title="おむつ画廊" />
   
   <!-- ヒーローヘッダー -->
   <header class="gallery-hero">
-    <h1>おむもふ画廊 🧸</h1>
+    <h1>おむつ画廊 🧸</h1>
     <p>
-      おむもふ画廊へようこそ！ここはリトルの世界観を表現したお写真やイラストをテーマ（アルバム）ごとに集めた場所だよ。気になるテーマを選んで覗いてみてね！<br>
+      おむもふの「おむつ画廊」へようこそ！ここはABDL・リトルの世界観を表現したかわいいおむつ写真やイラストをテーマ（アルバム）ごとに集めたギャラリーだよ。気になるテーマを選んで覗いてみてね！<br>
       <small style="color: #e57373; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。</small>
     </p>
     <div class="gallery-update-info">
@@ -37,9 +37,10 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
             <div class="skeleton-shimmer"></div>
             {theme.coverImage ? (
               <img 
-                src={`/assets/images/gallery/${theme.id}/${theme.coverImage}.png`} 
+                src={`/assets/images/gallery/${theme.id}/${theme.coverImage}.webp`} 
                 alt={theme.title} 
                 loading="lazy" 
+                decoding="async"
                 class="theme-cover-image"
                 onload="this.previousElementSibling.remove(); this.style.opacity=1;"
               />
@@ -121,10 +122,10 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
     font-weight: 700;
   }
 
-  /* テーマカードグリッド */
+  /* テーマカードグリッド（375px以下の小型スマホでも横スクロールが出ないよう minmax を調整） */
   .theme-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     gap: 30px;
   }
 

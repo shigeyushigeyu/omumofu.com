@@ -56,6 +56,10 @@ const resolvedOgImage = image
 const resolvedImageAlt = imageAlt || `${siteTitle} - ABDL総合コミュニティ おむもふ`;
 const twitterHandle = "@omumofu_com";
 
+if (noindex) {
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
+
 const isHomePage = normalizedPathname === '/';
 const resolvedBreadcrumbs: BreadcrumbItem[] = breadcrumbs
   ? breadcrumbs.map((b) => ({
@@ -115,30 +119,30 @@ const graphNodes: Record<string, any>[] = [
           {
             "@type": "SiteNavigationElement",
             "position": 1,
-            "name": "おともだち検索",
-            "description": "こころのすがたやときめきスタイルから気のあうABDL・リトルのおともだちを探せます",
-            "url": `${siteUrl}/users`
+            "name": "ABDLとは",
+            "description": "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
+            "url": `${siteUrl}/aboutabdl`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 2,
-            "name": "おむつタイムライン",
-            "description": "かわいいリトルのおむつ写真やイラスト・日常を投稿して交流できるタイムライン",
-            "url": `${siteUrl}/timeline`
+            "name": "リトルについて",
+            "description": "リトルの世界やこころのすがた・楽しみ方についての紹介",
+            "url": `${siteUrl}/aboutlittle`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 3,
-            "name": "おむつイベント",
-            "description": "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の案内・主催登録",
-            "url": `${siteUrl}/events`
+            "name": "おむつ掲示板",
+            "description": "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる掲示板",
+            "url": `${siteUrl}/messageboard`
           },
           {
             "@type": "SiteNavigationElement",
             "position": 4,
-            "name": "おむつ掲示板",
-            "description": "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる掲示板",
-            "url": `${siteUrl}/messageboard`
+            "name": "おむつイベント",
+            "description": "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の案内・主催登録",
+            "url": `${siteUrl}/events`
           },
           {
             "@type": "SiteNavigationElement",
@@ -160,20 +164,6 @@ const graphNodes: Record<string, any>[] = [
             "name": "おむつ文庫",
             "description": "ABDL・リトル向けのおむつ物語や小説・体験談が読める文庫コーナー",
             "url": `${siteUrl}/literature`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 8,
-            "name": "ABDLとは",
-            "description": "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
-            "url": `${siteUrl}/aboutabdl`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 9,
-            "name": "リトルについて",
-            "description": "リトルの世界やこころのすがた・楽しみ方についての紹介",
-            "url": `${siteUrl}/aboutlittle`
           }
         ]
       }]
@@ -195,7 +185,6 @@ const structuredData = {
 
   <title>{siteTitle}</title>
   <meta name="description" content={siteDescription} />
-  <meta name="keywords" content="おむもふ, ABDL, Adult Baby, Diaper Lover, おむつタイムライン, おむつイベント, おむつ掲示板, おむつ画廊, おむつシネマ, おむつ文庫, 大人用おむつ, リトル, コミュニティ, おともだち検索, オフ会" />
   <meta name="author" content="おむもふコミュニティ運営" />
   {noindex ? (
     <meta name="robots" content="noindex, nofollow" />
@@ -206,6 +195,12 @@ const structuredData = {
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap"
+    rel="stylesheet"
+  />
 
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:type" content={ogType} />

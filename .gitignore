@@ -10,13 +10,16 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# env files
+# env & secrets
 .env
-.env*.local
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.key
+id_rsa*
+id_ed25519*
 
 *.DS_Store
 stable-diffusion-webui/
-
-# Environment variables
-.env
 /generated/prisma

@@ -220,8 +220,10 @@ export async function fetchEventSSR(eventId: string): Promise<SSREvent | null> {
     const orgDoc = await fetchJsonWithTimeout(`${baseUrl}/users/${encodeURIComponent(String(data.organizerId))}`);
     if (orgDoc?.fields) {
       const orgData = parseFirestoreFields(orgDoc.fields);
-      if (orgData.displayName) organizerName = String(orgData.displayName);
-      if (orgData.profileImageUrl) organizerAvatar = String(orgData.profileImageUrl);
+      if (orgData.privacySettings?.searchable === true) {
+        if (orgData.displayName) organizerName = String(orgData.displayName);
+        if (orgData.profileImageUrl) organizerAvatar = String(orgData.profileImageUrl);
+      }
     }
   }
 
@@ -283,7 +285,18 @@ export async function fetchRecentEventsSSR(limitCount = 100): Promise<SSREvent[]
     if (id && data.title) {
       events.push({
         id,
+        organizerId: data.organizerId ? String(data.organizerId) : undefined,
         title: String(data.title),
+        description: data.description ? String(data.description) : undefined,
+        startDate: data.startDate ? String(data.startDate) : undefined,
+        endDate: data.endDate ? String(data.endDate) : undefined,
+        location: data.location ? String(data.location) : undefined,
+        coverImageUrl: data.coverImageUrl ? String(data.coverImageUrl) : undefined,
+        maxAttendees: typeof data.maxAttendees === 'number' ? data.maxAttendees : undefined,
+        currentAttendees: typeof data.currentAttendees === 'number' ? data.currentAttendees : undefined,
+        status: data.status,
+        likeCount: typeof data.likeCount === 'number' ? data.likeCount : 0,
+        commentCount: typeof data.commentCount === 'number' ? data.commentCount : 0,
         updatedAt: data.updatedAt ? String(data.updatedAt) : (data.createdAt ? String(data.createdAt) : undefined),
         createdAt: data.createdAt ? String(data.createdAt) : undefined,
       });
@@ -301,7 +314,14 @@ export async function fetchPublicUserSSR(userId: string): Promise<SSRPublicUser 
   const doc = await fetchJsonWithTimeout(`${baseUrl}/users/${encodeURIComponent(userId)}`);
   if (!doc?.fields) return null;
   const data = parseFirestoreFields(doc.fields);
-  const searchable = data.privacySettings?.searchable !== false;
+  const searchable = data.privacySettings?.searchable === true;
+  if (!searchable) {
+    return {
+      uid: extractDocId(doc.name) || userId,
+      displayName: 'おともだち',
+      searchable: false,
+    };
+  }
   return {
     uid: extractDocId(doc.name) || userId,
     displayName: data.displayName ? String(data.displayName) : 'おともだち',
@@ -310,6 +330,6 @@ export async function fetchPublicUserSSR(userId: string): Promise<SSRPublicUser 
     kokoro: data.kokoro ? String(data.kokoro) : undefined,
     tokimeki: Array.isArray(data.tokimeki) ? data.tokimeki.map(String) : undefined,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : undefined,
-    searchable,
+    searchable: true,
   };
 }

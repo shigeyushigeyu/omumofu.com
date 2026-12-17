@@ -4,7 +4,7 @@ export const prerender = false;
 
 const uid = Astro.url.searchParams.get('uid');
 if (uid) {
-  return Astro.redirect(`/user/${encodeURIComponent(uid)}`);
+  return Astro.redirect(`/user/${encodeURIComponent(uid)}`, 301);
 }
-return Astro.redirect('/mypage');
+return Astro.redirect('/mypage', 301);
 ---

@@ -6,15 +6,20 @@ import AppBar from "../components/shared/AppBar.astro";
 const pageTitle = "おむつ文庫";
 const pageDescription = "おむもふのおむつ文庫です。ABDL（Adult Baby / Diaper Lover）愛好家やリトルのための創作小説・短編物語・実話体験談など、おむつに包まれる安心感やときめきを描いた作品を公開しています。";
 
-const bunkoSections = [
+const bunkoSections: Array<{
+  icon: string;
+  title: string;
+  description: string;
+  stories: Array<{ title: string; link?: string }>;
+  bgColor: string;
+}> = [
   {
     icon: "🧸",
     title: "おむもふひとくち物語",
     description: "ちいさくて可愛い短編小説の宝箱。読み切りで気軽に楽しめる、夢と優しさが詰まった物語たち。",
     stories: [
-      { title: "おむつ後輩さん", link: "/literature/businesswoman" },
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" }
+      { title: "おむつ後輩さんの物語", link: "/literature/businesswoman" },
+      { title: "新作準備中です" },
     ],
     bgColor: "#ffe4e1"
   },
@@ -23,9 +28,7 @@ const bunkoSections = [
     title: "おむもふ夢綴り",
     description: "長く続く連載作品のページ。ゆらゆら揺れる夢のような物語が、少しずつ綴られていくよ。",
     stories: [
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" }
+      { title: "連載作品を準備中です" }
     ],
     bgColor: "#e0f0ff"
   },
@@ -34,9 +37,7 @@ const bunkoSections = [
     title: "おむもふ詩集",
     description: "ふわふわと舞う言葉たちの庭。リズムと感情が織りなす、やさしい詩とポエムの世界。",
     stories: [
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" }
+      { title: "詩集を準備中です" }
     ],
     bgColor: "#e6ffed"
   },
@@ -45,9 +46,7 @@ const bunkoSections = [
     title: "おむもふ思い出綴",
     description: "あたたかくてほっこりする実話体験の記録。読者と作家の心がつながる、やわらかな記憶のページ。",
     stories: [
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" }
+      { title: "体験談を準備中です" }
     ],
     bgColor: "#fffacd"
   },
@@ -56,31 +55,37 @@ const bunkoSections = [
     title: "おむもふ夢空想",
     description: "とろけるような妄想やファンタジーが広がる場所。自由に空想の翼を広げて、あなただけの夢を描いてね。",
     stories: [
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" },
-      { title: "準備中です", link: "#" }
+      { title: "新作ファンタジーを準備中です" }
     ],
     bgColor: "#f3e8ff"
   }
 ];
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet" />
-  </Fragment>
-
-  <AppBar title="おむもふ文庫" />
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  image="/assets/images/literature.webp"
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "おむつ文庫", url: "/literature" }
+  ]}
+>
+  <AppBar title="おむつ文庫" />
 
   <main class="bunko-container">
+    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
+      <a href="/">おむもふ</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">おむつ文庫</span>
+    </nav>
+
     <header class="page-header">
       <h1 class="title-text">
-        <span class="icon">🍼</span> おむもふ文庫
+        <span class="icon">🍼</span> おむつ文庫
       </h1>
       <p class="subtitle">
-        ふわふわで、やさしい時間が流れる、あなただけの物語のお部屋📖
+        ふわふわで、やさしい時間が流れる、ABDL・リトルの物語のお部屋📖
       </p>
     </header>
 
@@ -95,10 +100,17 @@ const bunkoSections = [
         <ul class="story-list">
           {section.stories.map(story => (
             <li>
-              <a href={story.link}>
-                <span class="book-icon">📖</span>
-                <span>{story.title}</span>
-              </a>
+              {story.link ? (
+                <a href={story.link}>
+                  <span class="book-icon" aria-hidden="true">📖</span>
+                  <span>{story.title}</span>
+                </a>
+              ) : (
+                <div class="story-coming-soon" aria-disabled="true">
+                  <span class="book-icon" aria-hidden="true">🍼</span>
+                  <span>{story.title}</span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -115,8 +127,33 @@ const bunkoSections = [
   .bunko-container {
     max-width: 900px;
     margin: 84px auto 48px;
-    padding: 2rem 1.5rem;
+    padding: 1.5rem 1rem;
     box-sizing: border-box;
+  }
+
+  @media (min-width: 640px) {
+    .bunko-container {
+      padding: 2rem 1.5rem;
+    }
+  }
+
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #7d5b6b;
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb-nav a {
+    color: #d36ba6;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .breadcrumb-nav a:hover {
+    text-decoration: underline;
   }
   
   .page-header {
@@ -244,6 +281,19 @@ const bunkoSections = [
 
   .story-list li a:hover .book-icon {
     transform: rotate(15deg);
+  }
+
+  .story-coming-soon {
+    background-color: rgba(255, 255, 255, 0.75);
+    border: 1.5px dashed #e2c6d4;
+    padding: 0.85rem 1.2rem;
+    border-radius: 12px;
+    color: #9e8892;
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .page-footer {

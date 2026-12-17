@@ -16,14 +16,14 @@ const { title = "おむもふ" } = Astro.props;
   </div>
 
   <nav class="app-bar-right" aria-label="クイックナビゲーション">
-    <a href="/users" class="nav-pill-link" title="おともだち検索">
+    <a href="/users" rel="nofollow" class="nav-pill-link" title="おともだち検索">
       <span class="pill-icon" aria-hidden="true">🍼</span>
       <span class="pill-text">さがす</span>
     </a>
 
     <!-- ログイン状態を表示するコンテナ -->
     <div id="app-bar-auth-status" class="auth-status-container">
-      <a href="/login" class="login-btn-link" title="ログイン">
+      <a href="/login" rel="nofollow" class="login-btn-link" title="ログイン">
         <span class="pill-icon" aria-hidden="true">🔑</span>
         <span class="pill-text">ログイン</span>
       </a>
@@ -34,7 +34,7 @@ const { title = "おむもふ" } = Astro.props;
 </header>
 
 <script>
-  import { auth } from '../../lib/firebase';
+  import { auth } from '../../lib/firebaseAuth';
   import { onAuthStateChanged } from 'firebase/auth';
 
   const authContainer = document.getElementById('app-bar-auth-status')!;
@@ -44,18 +44,18 @@ const { title = "おむもふ" } = Astro.props;
       const displayName = user.displayName || 'おともだち';
 
       authContainer.innerHTML = `
-        <a href="/chat" class="nav-pill-link chat-pill-link" title="おともだちチャット">
+        <a href="/chat" rel="nofollow" class="nav-pill-link chat-pill-link" title="おともだちチャット">
           <span class="pill-icon" aria-hidden="true">💬</span>
           <span class="pill-text">チャット</span>
         </a>
-        <a href="/mypage" class="login-btn-link" title="${displayName}のマイページ">
+        <a href="/mypage" rel="nofollow" class="login-btn-link" title="${displayName}のマイページ">
           <span class="pill-icon" aria-hidden="true">🧸</span>
           <span class="pill-text">マイページ</span>
         </a>
       `;
     } else {
       authContainer.innerHTML = `
-        <a href="/login" class="login-btn-link" title="ログイン">
+        <a href="/login" rel="nofollow" class="login-btn-link" title="ログイン">
           <span class="pill-icon" aria-hidden="true">🔑</span>
           <span class="pill-text">ログイン</span>
         </a>

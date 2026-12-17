@@ -6,13 +6,19 @@ import "../styles/common.css";
 
 const sections = [
   {
+    title: "🧸 はじめてのおともだちへ（入門ガイド）",
+    links: [
+      { label: "ABDLとは", url: "/aboutabdl", desc: "ABDL（Adult Baby / Diaper Lover）についてのやさしい解説ページ" },
+      { label: "リトルについて", url: "/aboutlittle", desc: "リトルの世界やこころのすがた・ときめきスタイルの紹介" },
+    ],
+  },
+  {
     title: "🍼 コミュニティ・交流",
     links: [
-      { label: "おともだち検索", url: "/users", desc: "こころのすがたやときめきスタイルでおともだちを探そう" },
-      { label: "おともだちチャット", url: "/chat", desc: "おともだちと1対1でおしゃべりできるチャットルーム" },
-      { label: "おむつタイムライン", url: "/timeline", desc: "かわいいおむつ写真やイラストをみんなにシェアしよう" },
-      { label: "おむつイベント", url: "/events", desc: "ABDLオフ会やイベントのチェック・主催登録" },
       { label: "おむつ掲示板", url: "/messageboard", desc: "スレッド形式でおむつ情報や日常をおしゃべり" },
+      { label: "おむつイベント", url: "/events", desc: "ABDLオフ会やイベントのチェック・主催登録" },
+      { label: "おむつタイムライン", url: "/timeline", desc: "かわいいおむつ写真やイラストをみんなにシェアしよう", nofollow: true },
+      { label: "おともだち検索", url: "/users", desc: "こころのすがたやときめきスタイルでおともだちを探そう", nofollow: true },
     ],
   },
   {
@@ -21,14 +27,6 @@ const sections = [
       { label: "おむつ画廊", url: "/gallery", desc: "かわいいおむつ作品を集めたやさしいギャラリー" },
       { label: "おむつシネマ", url: "/cinema", desc: "おむつ動画を楽しめるショートムービーコーナー" },
       { label: "おむつ文庫", url: "/literature", desc: "ドキドキ・ふわふわなおむつ物語が読める文庫コーナー" },
-    ],
-  },
-  {
-    title: "🧸 はじめてのおともだちへ",
-    links: [
-      { label: "ABDLとは", url: "/aboutabdl", desc: "ABDLについてのやさしい解説ページ" },
-      { label: "リトルについて", url: "/aboutlittle", desc: "リトルの世界や楽しみ方の紹介" },
-      { label: "マイページ・設定", url: "/mypage", desc: "プロフィールやプライバシー設定の編集" },
     ],
   },
 ];
@@ -47,7 +45,11 @@ const sections = [
         <ul style="list-style: none; padding: 0; display: grid; gap: 12px;">
           {sec.links.map((link) => (
             <li style="background: rgba(255,255,255,0.9); border: 2px dashed #ffc0cb; border-radius: 16px; padding: 14px 20px;">
-              <a href={link.url} style="font-size: 1.1rem; font-weight: bold; color: #d36ba6; text-decoration: none; display: block;">
+              <a
+                href={link.url}
+                rel={link.nofollow ? "nofollow" : undefined}
+                style="font-size: 1.1rem; font-weight: bold; color: #d36ba6; text-decoration: none; display: block;"
+              >
                 {link.label} →
               </a>
               <span style="font-size: 0.9rem; color: #7d5b6b;">{link.desc}</span>

@@ -353,7 +353,7 @@ export const EventForm: React.FC<EventFormProps> = ({ eventId }) => {
           <div className="space-y-4 mt-4">
             {contents.map((block, index) => (
               <div key={block.id} className="relative group border border-pink-100 rounded-2xl p-5 bg-pink-50/50 shadow-sm">
-                <div className="absolute -top-3 -right-3 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute -top-3 -right-3 flex space-x-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                   <button type="button" onClick={() => moveBlock(index, 'up')} disabled={index === 0} className="p-2 bg-white border border-pink-200 hover:bg-pink-100 rounded-full text-pink-400 disabled:opacity-30 shadow-sm transition-all hover:scale-110"><ArrowUp size={16}/></button>
                   <button type="button" onClick={() => moveBlock(index, 'down')} disabled={index === contents.length - 1} className="p-2 bg-white border border-pink-200 hover:bg-pink-100 rounded-full text-pink-400 disabled:opacity-30 shadow-sm transition-all hover:scale-110"><ArrowDown size={16}/></button>
                   <button type="button" onClick={() => removeBlock(block.id)} className="p-2 bg-white border border-red-200 hover:bg-red-100 rounded-full text-red-400 shadow-sm transition-all hover:scale-110"><Trash2 size={16}/></button>

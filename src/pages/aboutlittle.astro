@@ -4,20 +4,31 @@ import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
 import { KOKORO_OPTIONS, TOKIMEKI_OPTIONS, KOKORO_CATEGORIES } from "../data/profileOptions";
 
-const pageTitle = "リトルについて";
-const pageDescription = "ABDL・おむもふコミュニティの「リトル」について、こころのすがた（自認タイプ）とときめきスタイル（おむつ・おしゃぶり等のフェチ・嗜好）をやさしく紹介するガイドページです。";
+const pageTitle = "リトルとは？こころのすがた・ときめきスタイル紹介";
+const pageDescription = "ABDL・おむもふコミュニティの「リトル」とは？こころのすがた（自認タイプ）とときめきスタイル（おむつ・おしゃぶり・お世話等の嗜好）をやさしく紹介するガイドページです。";
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet" />
-  </Fragment>
-
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  image="/assets/images/aboutlittle.webp"
+  ogType="article"
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "リトルについて", url: "/aboutlittle" }
+  ]}
+>
   <AppBar title="リトルについて" />
 
   <main class="little-guide-container">
+    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
+      <a href="/">おむもふ</a>
+      <span aria-hidden="true">›</span>
+      <a href="/aboutabdl">ABDLとは</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">リトルについて</span>
+    </nav>
+
     <header class="little-header">
       <div class="badge-pill">🧸 もう一人のわたしをさがそう</div>
       <h1>きみはどんなリトルちゃん？</h1>
@@ -73,8 +84,9 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
     <footer class="little-footer">
       <p>どんなリトルちゃんも、みんな大切な「おむもふ」のおともだちだよ！</p>
       <div class="action-buttons">
-        <a href="/mypage" class="btn-green">🧸 マイページで自分のタイプを設定する</a>
-        <a href="/users" class="btn-pink">🍼 おともだち検索でみんなを探す</a>
+        <a href="/aboutabdl" class="btn-pink">🧷 はじめての方へ：ABDLとは？を読む</a>
+        <a href="/mypage" rel="nofollow" class="btn-green">🧸 マイページで自分のタイプを設定する</a>
+        <a href="/users" rel="nofollow" class="btn-pink">🍼 おともだち検索でみんなを探す</a>
       </div>
     </footer>
   </main>
@@ -90,6 +102,26 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
     box-shadow: 0 8px 24px rgba(180, 120, 140, 0.12);
     border: 3px dashed #ffc0cb;
     box-sizing: border-box;
+  }
+
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #7d5b6b;
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb-nav a {
+    color: #d36ba6;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .breadcrumb-nav a:hover {
+    text-decoration: underline;
   }
 
   .little-header {

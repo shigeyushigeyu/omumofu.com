@@ -1,19 +1,19 @@
 ---
 // src/components/shared/MoreMenu.astro
-import menuBackground from '~/assets/images/moremenu.png';
+import menuBackground from '~/assets/images/moremenu.webp';
 
 const menuItems = [
   { icon: "🏠", label: "ホーム", url: "/" },
-  { icon: "🍼", label: "おともだち検索", url: "/users" },
-  { icon: "💬", label: "おともだちチャット", url: "/chat" },
-  { icon: "🎀", label: "おむつタイムライン", url: "/timeline" },
-  { icon: "🎪", label: "おむつイベント", url: "/events" },
+  { icon: "🧷", label: "ABDLとは", url: "/aboutabdl" },
+  { icon: "🧸", label: "リトルについて", url: "/aboutlittle" },
   { icon: "📝", label: "おむつ掲示板", url: "/messageboard" },
+  { icon: "🎪", label: "おむつイベント", url: "/events" },
   { icon: "🖼️", label: "おむつ画廊", url: "/gallery" },
   { icon: "🎬", label: "おむつシネマ", url: "/cinema" },
   { icon: "📖", label: "おむつ文庫", url: "/literature" },
-  { icon: "🧷", label: "ABDLとは", url: "/aboutabdl" },
-  { icon: "🧸", label: "リトルについて", url: "/aboutlittle" },
+  { icon: "🎀", label: "おむつタイムライン", url: "/timeline", nofollow: true },
+  { icon: "🍼", label: "おともだち検索", url: "/users", nofollow: true },
+  { icon: "💬", label: "おともだちチャット", url: "/chat", nofollow: true },
 ];
 ---
 
@@ -37,7 +37,7 @@ const menuItems = [
     <ul class="menu-ul">
       {menuItems.map((item) => (
         <li class="menu-item">
-          <a href={item.url} data-astro-reload>
+          <a href={item.url} rel={item.nofollow ? "nofollow" : undefined} data-astro-reload>
             <span class="menu-icon" aria-hidden="true">{item.icon}</span>
             <span class="menu-label">{item.label}</span>
           </a>
@@ -93,12 +93,8 @@ const menuItems = [
     max-width: calc(100vw - 24px);
     max-height: calc(100vh - 84px);
     overflow-y: auto;
-    font-family: 'HachiMaruPop', 'M PLUS Rounded 1c', sans-serif;
+    font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', sans-serif;
     background-color: #ffffff;
-    /* 背景画像を薄く（白85%のベールを重ねる）して文字をくっきり読みやすくする */
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 250, 252, 0.88)),
-      var(--menu-bg);
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
@@ -107,6 +103,10 @@ const menuItems = [
 
   .menu-dropdown.show {
     display: block;
+    /* 開いた時だけ背景画像をロードして初期表示の帯域を節約 */
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 250, 252, 0.88)),
+      var(--menu-bg);
     animation: menuFadeIn 0.18s ease-out;
   }
 

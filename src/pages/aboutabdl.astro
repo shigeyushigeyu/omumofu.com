@@ -2,34 +2,98 @@
 // src/pages/aboutabdl.astro
 import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
-import AdultBabyAB from '../assets/images/aboutabdl/adultbabyab.png';
-import DiaperLoverDL from '../assets/images/aboutabdl/diaperloverdl.png';
-import TBDL from '../assets/images/aboutabdl/tbdl.png';
-import Diaper from '../assets/images/aboutabdl/diaper.png';
-import Babywear from '../assets/images/aboutabdl/Babywear.png';
-import Care from '../assets/images/aboutabdl/care.png';
-import Restroom from '../assets/images/aboutabdl/restroom.png';
+import AdultBabyAB from '../assets/images/aboutabdl/adultbabyab.webp';
+import DiaperLoverDL from '../assets/images/aboutabdl/diaperloverdl.webp';
+import TBDL from '../assets/images/aboutabdl/tbdl.webp';
+import Diaper from '../assets/images/aboutabdl/diaper.webp';
+import Babywear from '../assets/images/aboutabdl/Babywear.webp';
+import Care from '../assets/images/aboutabdl/care.webp';
+import Restroom from '../assets/images/aboutabdl/restroom.webp';
 
-const pageTitle = "ABDLとは";
-const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大人用おむつ愛好家やリトルのライフスタイル・よく使うアイテム・安心できる楽しみ方についてやさしく解説する入門ページです。";
+const pageTitle = "ABDLとは？意味や大人用おむつ・リトルの世界をやさしく解説";
+const pageDescription = "ABDL（Adult Baby / Diaper Lover）の意味とは？大人用おむつ愛好家（DL）や大人の赤ちゃん（AB）・リトル＆ケアギバーの違い、よく使うおむつ・ベビーアイテム、安心できる楽しみ方を初心者向けにやさしく解説します。";
+
+const aboutAbdlStructuredData = [
+  {
+    "@type": "Article",
+    "@id": "https://omumofu.com/aboutabdl#article",
+    "url": "https://omumofu.com/aboutabdl",
+    "mainEntityOfPage": "https://omumofu.com/aboutabdl",
+    "headline": "ABDLとは？意味や大人用おむつ・リトルの世界をやさしく解説",
+    "description": pageDescription,
+    "inLanguage": "ja",
+    "image": "https://omumofu.com/assets/images/aboutabdl.webp",
+    "author": {
+      "@type": "Organization",
+      "name": "おむもふ",
+      "url": "https://omumofu.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "おむもふ",
+      "url": "https://omumofu.com"
+    }
+  },
+  {
+    "@type": "FAQPage",
+    "@id": "https://omumofu.com/aboutabdl#faq",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "ABDL（エービーディーエル）とはどういう意味ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ABDLは「Adult Baby / Diaper Lover（アダルトベイビー／ダイパーラバー）」の略称です。大人になっても赤ちゃんや小さな子どものように無邪気に過ごしたり、大人用おむつ（ダイパー）に包まれて癒やしや安心感・ときめきを感じるライフスタイルや嗜好を意味します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "AB（Adult Baby）とDL（Diaper Lover）とリトル（Little）の違いは？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "AB（Adult Baby）はロンパースや哺乳瓶・おしゃぶり等を使って赤ちゃんのように甘えて過ごすスタイル、DL（Diaper Lover）は赤ちゃんになりきらなくてもおむつを着用する感触や見た目・安心感そのものを好むスタイルです。また、赤ちゃんより少し年上の子ども心を持つ「リトル（Little）」や、優しくお世話をする「ケアギバー（ママ・パパ）」などの関係性もあります。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "ABDLではどんな楽しみ方やアイテムがありますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "可愛い柄つきのABDL専用紙おむつや布おむつ、大人サイズのロンパース・スタイ・哺乳瓶・おしゃぶり、おむつカバーや防水シーツなどがよく使われます。フェチとしてはもちろん、日常のストレスを忘れて心を休ませるセルフケアや癒やしの時間として、自分のペースで楽しまれています。"
+        }
+      }
+    ]
+  }
+];
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet" />
-  </Fragment>
-
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  image="/assets/images/aboutabdl.webp"
+  imageAlt="ABDLとは？意味や大人用おむつ愛好家・リトルの入門解説ガイド"
+  ogType="article"
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "ABDLとは", url: "/aboutabdl" }
+  ]}
+  extraStructuredData={aboutAbdlStructuredData}
+>
   <AppBar title="ABDLとは？" />
 
   <main class="abdl-guide-container">
+    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
+      <a href="/">おむもふ</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">ABDLとは</span>
+    </nav>
+
     <!-- ヒーローヘッダー -->
     <header class="page-header">
-      <div class="badge-pill">🍼 はじめてのおともだちへ</div>
-      <h1 class="title-text">ABDLってなあに？</h1>
+      <div class="badge-pill">🍼 はじめてのおともだちへ・入門ガイド</div>
+      <h1 class="title-text">ABDLとは？（ABDLってなあに？）</h1>
       <p class="intro-text">
-        <strong>ABDL（Adult Baby / Diaper Lover）</strong>とは、大人になっても赤ちゃんや小さな子どものように無邪気に過ごしたり、ふわふわのおむつ（ダイパー）に包まれて癒やしや安心感・ときめきを感じるライフスタイルや嗜好のことだよ🧸✨
+        <strong>ABDL（エービーディーエル：Adult Baby / Diaper Lover）</strong>とは、大人になっても赤ちゃんや小さな子どものように無邪気に過ごしたり、ふわふわのおむつ（ダイパー）に包まれて癒やしや安心感・ときめきを感じるライフスタイルや嗜好を意味する言葉だよ🧸✨
       </p>
     </header>
 
@@ -50,7 +114,7 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
             赤ちゃんのように甘えたり、ごろごろしたり、ロンパースやよだれかけ・哺乳瓶・おしゃぶりなどのベビーグッズを使って過ごすスタイルだよ。日常のプレッシャーを忘れて、小さな「リトル」に戻れる癒やしの時間を楽しんでいるよ。
           </p>
           <div class="image-frame">
-            <img src={AdultBabyAB.src} alt="Adult Baby (AB) のイラスト" class="image" loading="lazy" />
+            <img src={AdultBabyAB.src} width={AdultBabyAB.width} height={AdultBabyAB.height} alt="Adult Baby (AB・大人の赤ちゃん) のイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -61,7 +125,7 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
             おむつを身につける感触や見た目、おむつの中で過ごす安心感・解放感が大好きなスタイルだよ。赤ちゃんになりきらなくても、「おむつそのものが好き！」というおともだちもたくさんいるよ。
           </p>
           <div class="image-frame">
-            <img src={DiaperLoverDL.src} alt="Diaper Lover (DL) のイラスト" class="image" loading="lazy" />
+            <img src={DiaperLoverDL.src} width={DiaperLoverDL.width} height={DiaperLoverDL.height} alt="Diaper Lover (DL・おむつ愛好家) のイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -72,7 +136,7 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
             赤ちゃんよりも少しお兄さん・お姉さんな子ども心を持つ「リトル（Little）」や、おむつ替えやミルクで優しくお世話をしてあげる「ママ・パパ（Caregiver / お世話係）」など、いろんな関係性があるよ。
           </p>
           <div class="image-frame">
-            <img src={TBDL.src} alt="リトル＆ケアギバーのイラスト" class="image" loading="lazy" />
+            <img src={TBDL.src} width={TBDL.width} height={TBDL.height} alt="リトル＆ケアギバー（お世話係）のイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>
@@ -88,7 +152,8 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
         <div class="video-wrapper lifestyle-video">
           <video
             src="/assets/videos/Lifestyle.mp4"
-            autoplay
+            poster="/assets/images/aboutabdl.webp"
+            preload="metadata"
             muted
             loop
             playsinline
@@ -127,34 +192,34 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
       </p>
       <div class="card-grid four-cols">
         <div class="content-card item-card">
-          <h4>🧷 おむつ</h4>
+          <h3>🧷 おむつ</h3>
           <p class="item-desc">可愛い柄つきのABDL専用おむつ（ABU等）や、ふわふわの紙おむつ・布おむつ</p>
           <div class="image-frame small">
-            <img src={Diaper.src} alt="おむつのイラスト" class="image" loading="lazy" />
+            <img src={Diaper.src} width={Diaper.width} height={Diaper.height} alt="ABDL用おむつのイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
 
         <div class="content-card item-card">
-          <h4>👗 ベビー服・小物</h4>
+          <h3>👗 ベビー服・小物</h3>
           <p class="item-desc">大人サイズのロンパース、スタイ（よだれかけ）、哺乳瓶、おしゃぶり</p>
           <div class="image-frame small">
-            <img src={Babywear.src} alt="ベビー服のイラスト" class="image" loading="lazy" />
+            <img src={Babywear.src} width={Babywear.width} height={Babywear.height} alt="大人用ロンパース・ベビー服のイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
 
         <div class="content-card item-card">
-          <h4>🧸 ケア・おねんね用品</h4>
+          <h3>🧸 ケア・おねんね用品</h3>
           <p class="item-desc">おむつカバー、防水シーツ、ベビーパウダー、大好きなぬいぐるみ</p>
           <div class="image-frame small">
-            <img src={Care.src} alt="ケア用品のイラスト" class="image" loading="lazy" />
+            <img src={Care.src} width={Care.width} height={Care.height} alt="おむつカバー・ケア用品のイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
 
         <div class="content-card item-card">
-          <h4>🚽 トイトレグッズ</h4>
+          <h3>🚽 トイトレグッズ</h3>
           <p class="item-desc">おまるやトレーニングパンツ、できたねシールなどのトイトレ遊びグッズ</p>
           <div class="image-frame small">
-            <img src={Restroom.src} alt="トイトレグッズのイラスト" class="image" loading="lazy" />
+            <img src={Restroom.src} width={Restroom.width} height={Restroom.height} alt="トイトレグッズのイラスト" class="image" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>
@@ -177,25 +242,25 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
             <span>「こころのすがた」や「ときめきスタイル」を見つけよう</span>
           </div>
         </a>
-        <a href="/users" class="feature-link-card">
-          <span class="feature-emoji">🍼</span>
-          <div>
-            <strong>おともだち検索</strong>
-            <span>プロフィールやスタイルが合うおともだちを探してチャットしよう</span>
-          </div>
-        </a>
-        <a href="/timeline" class="feature-link-card">
-          <span class="feature-emoji">🎀</span>
-          <div>
-            <strong>おむもふタイムライン</strong>
-            <span>かわいいおむつ姿やイラストを投稿して「いいね」しあおう</span>
-          </div>
-        </a>
         <a href="/messageboard" class="feature-link-card">
           <span class="feature-emoji">📝</span>
           <div>
-            <strong>おむもふ掲示板＆イベント</strong>
-            <span>気になる話題でおしゃべりしたり、オフ会・イベントを探そう</span>
+            <strong>おむつ掲示板</strong>
+            <span>おすすめのおむつ情報や体験談・気になる話題でおしゃべりしよう</span>
+          </div>
+        </a>
+        <a href="/events" class="feature-link-card">
+          <span class="feature-emoji">🎪</span>
+          <div>
+            <strong>おむつイベント</strong>
+            <span>ABDL・リトル向けのオフ会や交流イベントを探そう</span>
+          </div>
+        </a>
+        <a href="/gallery" class="feature-link-card">
+          <span class="feature-emoji">🖼️</span>
+          <div>
+            <strong>おむつ画廊＆おむつ文庫</strong>
+            <span>かわいいおむつイラスト・写真や癒やしの物語を楽しもう</span>
           </div>
         </a>
       </div>
@@ -227,6 +292,25 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
     margin: 84px auto 48px;
     padding: 2rem 1.5rem;
     box-sizing: border-box;
+  }
+
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #7d5b6b;
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb-nav a {
+    color: #d36ba6;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .breadcrumb-nav a:hover {
+    text-decoration: underline;
   }
 
   /* ヘッダー */
@@ -367,7 +451,7 @@ const pageDescription = "ABDL（Adult Baby / Diaper Lover）とは何か、大�
     flex: 1;
   }
 
-  .content-card.item-card h4 {
+  .content-card.item-card h3 {
     margin: 0 0 0.5rem 0;
     text-align: center;
     color: #d36ba6;

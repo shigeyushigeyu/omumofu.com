@@ -1,14 +1,23 @@
 .profile-page-container {
   max-width: 800px;
-  margin: 80px auto 40px;
-  padding: 20px;
+  margin: 76px auto 40px;
+  padding: 12px;
 }
 .profile-card {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 20px;
-  padding: 40px 30px;
+  padding: 24px 16px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   border: 1px solid #eee;
+}
+@media screen and (min-width: 600px) {
+  .profile-page-container {
+    margin: 80px auto 40px;
+    padding: 20px;
+  }
+  .profile-card {
+    padding: 40px 30px;
+  }
 }
 
 /* ユーザーヘッダー */

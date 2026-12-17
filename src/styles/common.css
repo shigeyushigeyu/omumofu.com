@@ -8,7 +8,7 @@ html, body {
 }
 
 .body {
-  font-family: 'Hatimaru', sans-serif;
+  font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', sans-serif;
   background-color: #e6ffec;
 }
 
@@ -28,8 +28,9 @@ html, body {
 main {
   max-width: 800px;
   margin: 3rem auto;
-  padding: 2.5rem 3rem;
-  font-family: 'HachiMaruPop', 'Noto Sans JP', sans-serif;
+  padding: 1.5rem 1.15rem;
+  font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+  box-sizing: border-box;
   
   /* 薄い白（少し透明）にして、背景の緑と馴染ませます */
   background-color: rgba(255, 255, 255, 0.85); 
@@ -42,15 +43,27 @@ main {
   box-shadow: 0 10px 30px rgba(120, 180, 140, 0.2);
 }
 
+@media screen and (min-width: 640px) {
+  main {
+    padding: 2.5rem 3rem;
+  }
+}
+
 /* --- メインタイトル (一番大きな見出し) --- */
 h1 {
   color: #d36ba6;
   text-align: center;
-  font-size: 2.8rem; /* 少し大きくして、よりタイトルらしく */
+  font-size: 1.95rem;
   margin-bottom: 1.5rem;
   
   /* 白い縁取りを少し太くして、文字をくっきりさせます */
   text-shadow: 2px 2px 4px #fff, -2px -2px 4px #fff;
+}
+
+@media screen and (min-width: 640px) {
+  h1 {
+    font-size: 2.8rem;
+  }
 }
 
 /* 待機中のリトルの見出し（小さめで柔らかく） */
@@ -134,11 +147,12 @@ p {
   border-radius: 12px;
   object-fit: contain;
 }
+
+/* HachiMaruPop エイリアス（Google Fonts の Hachi Maru Pop へ統合し 4.2MB TTF の全件DLを廃止） */
 @font-face {
   font-family: 'HachiMaruPop';
-  src: url('/assets/fonts/HachiMaruPop-Regular.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
+  src: local('Hachi Maru Pop');
+  font-display: swap;
 }
 
 /* その他のスタイルはそのまま */

@@ -5,75 +5,107 @@ rules_version = '2';
 // ===============================================================
 //
 // Collection: users/{userId}
+// Read Access: Document owner OR publicly searchable profiles (privacySettings.searchable == true)
 // Fields:
+//   - uid: string (optional, immutable, must match userId if present)
 //   - displayName: string (optional, <= 50 chars)
 //   - profileImageUrl: string (optional, <= 500 chars)
 //   - bio: string (optional, <= 1000 chars)
 //   - tags: list of strings (optional, <= 30 items)
 //   - kokoro: string (optional, <= 50 chars)
 //   - tokimeki: list of strings (optional, <= 20 items)
-//   - privacySettings: map (optional)
-//   - createdAt: timestamp (optional)
+//   - privacySettings: map (optional, keys: ['searchable', 'chatAcceptance'])
+//       - searchable: bool (optional)
+//       - chatAcceptance: string in ['all', 'none'] (optional)
+//   - createdAt: timestamp (optional, immutable once set)
 //   - updatedAt: timestamp (optional)
 //
 // Collection: threads/{threadId}
 // Fields:
 //   - title: string (required, 1..100 chars)
-//   - authorId: string (required, matches auth.uid)
+//   - authorId: string (required, immutable, matches auth.uid on create)
 //   - authorName: string (optional, <= 50 chars)
-//   - createdAt: timestamp
-//   - latestPostAt: timestamp
+//   - createdAt: timestamp (required on create, immutable)
+//   - latestPostAt: timestamp (required on create, serverTimestamp on reply update)
 //
 // Subcollection: threads/{threadId}/posts/{postId}
 // Fields:
-//   - authorId: string (required, matches auth.uid)
+//   - authorId: string (required, immutable, matches auth.uid on create)
 //   - authorName: string (optional, <= 50 chars)
 //   - body: string (required, 1..2000 chars)
-//   - createdAt: timestamp
+//   - createdAt: timestamp (required on create, immutable)
+//   - updatedAt: timestamp (optional)
 //
 // Collection: posts/{postId}
 // Fields:
-//   - authorId: string (required, matches auth.uid)
-//   - type: string ('image' | 'novel')
+//   - authorId: string (required, immutable, matches auth.uid on create)
+//   - type: string (required, in ['image', 'novel'])
 //   - title: string (optional, <= 200 chars)
 //   - content: string (optional, <= 20000 chars)
-//   - imageUrls: list (optional, <= 10 items)
-//   - tags: list (optional, <= 30 items)
-//   - likeCount: number
-//   - commentCount: number
-//   - isR18: bool
-//   - createdAt: timestamp
-//   - updatedAt: timestamp
+//   - imageUrls: list of strings (optional, <= 10 items)
+//   - tags: list of strings (optional, <= 30 items)
+//   - likeCount: number (required, 0 on create, +/-1 gated by likes/{uid})
+//   - commentCount: number (required, 0 on create, +1 on comment)
+//   - isR18: bool (optional)
+//   - createdAt: timestamp (required on create, immutable)
+//   - updatedAt: timestamp (required on create)
+//
+// Subcollection: posts/{postId}/likes/{userId}
+// Fields:
+//   - userId: string (required, matches userId & auth.uid)
+//   - createdAt: timestamp (required)
+//
+// Subcollection: posts/{postId}/comments/{commentId}
+// Fields:
+//   - postId: string (optional, must match postId if present)
+//   - authorId: string (required, immutable, matches auth.uid on create)
+//   - content: string (required, 1..1000 chars)
+//   - createdAt: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
 //
 // Collection: chatRooms/{roomId}
+// Document ID: deterministic sorted pair `${minUid}_${maxUid}`
 // Fields:
-//   - members: list of 2 user UIDs (immutable on update)
+//   - members: list of 2 distinct user UIDs (required, immutable on update, includes auth.uid)
 //   - lastMessage: string (optional, <= 500 chars)
-//   - lastUpdatedAt: timestamp
+//   - lastUpdatedAt: timestamp (optional)
 //
 // Subcollection: chatRooms/{roomId}/messages/{messageId}
 // Fields:
 //   - senderId: string (required, matches auth.uid)
 //   - content: string (required, 1..500 chars)
-//   - isRead: bool
-//   - createdAt: timestamp
+//   - isRead: bool (required, false on create)
+//   - createdAt: timestamp (required)
 //
 // Collection: events/{eventId}
 // Fields:
-//   - organizerId: string (required, matches auth.uid)
-//   - title: string (required, <= 200 chars)
+//   - organizerId: string (required, immutable, matches auth.uid on create)
+//   - title: string (required, 1..200 chars)
 //   - description: string (optional, <= 5000 chars)
-//   - likeCount: number
-//   - commentCount: number
-//   - createdAt: timestamp
-//   - updatedAt: timestamp
+//   - startDate: timestamp (required on create)
+//   - endDate: timestamp (required on create)
+//   - location: string (required on create, <= 200 chars)
+//   - coverImageUrl: string or null (optional, <= 1000 chars)
+//   - contents: list (required on create, <= 50 items)
+//   - maxAttendees: number (required on create, 2..100)
+//   - currentAttendees: number (1 on create, +/-1 gated by attendees/{uid})
+//   - status: string (in ['open', 'full', 'closed'], 'open' on create)
+//   - likeCount: number (0 on create, +/-1 gated by likes/{uid})
+//   - commentCount: number (0 on create, +1 on comment)
+//   - createdAt: timestamp (required on create, immutable)
+//   - updatedAt: timestamp (required on create)
+//
+// Subcollections of events/{eventId}:
+//   - attendees/{userId}: { userId, createdAt }
+//   - likes/{userId}: { userId, createdAt }
+//   - comments/{commentId}: { eventId, authorId, content, createdAt, updatedAt }
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Helper & Validator Functions
+    // Helper Functions
     // ===============================================================
     function isAuthenticated() {
       return request.auth != null;
@@ -91,167 +123,519 @@ service cloud.firestore {
       return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
     }
 
-    function isValidUserProfile(data) {
-      return isValidOptionalString(data, 'displayName', 50) &&
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isCreatedAtUnchanged() {
+      return !('createdAt' in resource.data) ||
+             ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidPrivacySettings(ps) {
+      return ps is map &&
+             ps.keys().hasOnly(['searchable', 'chatAcceptance']) &&
+             (!('searchable' in ps) || ps.searchable is bool) &&
+             (!('chatAcceptance' in ps) || ps.chatAcceptance in ['all', 'none']);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly([
+               'displayName',
+               'profileImageUrl',
+               'bio',
+               'tags',
+               'kokoro',
+               'tokimeki',
+               'privacySettings',
+               'createdAt',
+               'updatedAt',
+               'uid'
+             ]) &&
+             (!('uid' in data) || data.uid == userId) &&
+             isValidOptionalString(data, 'displayName', 50) &&
              isValidOptionalString(data, 'bio', 1000) &&
              isValidOptionalString(data, 'profileImageUrl', 500) &&
              isValidOptionalString(data, 'kokoro', 50) &&
              isValidOptionalList(data, 'tags', 30) &&
-             isValidOptionalList(data, 'tokimeki', 20);
+             isValidOptionalList(data, 'tokimeki', 20) &&
+             (!('privacySettings' in data) || isValidPrivacySettings(data.privacySettings)) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
     }
 
     function isValidThread(data) {
-      return data.title is string &&
+      return data.keys().hasOnly(['title', 'authorId', 'authorName', 'createdAt', 'latestPostAt']) &&
+             data.title is string &&
              data.title.size() >= 1 &&
              data.title.size() <= 100 &&
-             isValidOptionalString(data, 'authorName', 50);
+             data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             isValidOptionalString(data, 'authorName', 50) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'latestPostAt');
     }
 
     function isValidThreadPost(data) {
-      return data.body is string &&
+      return data.keys().hasOnly(['authorId', 'authorName', 'body', 'createdAt', 'updatedAt']) &&
+             data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             data.body is string &&
              data.body.size() >= 1 &&
              data.body.size() <= 2000 &&
-             isValidOptionalString(data, 'authorName', 50);
+             isValidOptionalString(data, 'authorName', 50) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
     }
 
-    function isValidComment(data) {
-      return data.content is string &&
+    function isValidPost(data) {
+      return data.keys().hasOnly([
+               'authorId',
+               'type',
+               'title',
+               'content',
+               'imageUrls',
+               'tags',
+               'likeCount',
+               'commentCount',
+               'isR18',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             data.type in ['image', 'novel'] &&
+             isValidOptionalString(data, 'title', 200) &&
+             isValidOptionalString(data, 'content', 20000) &&
+             isValidOptionalList(data, 'imageUrls', 10) &&
+             (!('imageUrls' in data) || data.imageUrls.size() == 0 || (data.imageUrls[0] is string && data.imageUrls[0].size() <= 1000)) &&
+             isValidOptionalList(data, 'tags', 30) &&
+             (!('tags' in data) || data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 50)) &&
+             (!('likeCount' in data) || (data.likeCount is number && data.likeCount >= 0)) &&
+             (!('commentCount' in data) || (data.commentCount is number && data.commentCount >= 0)) &&
+             (!('isR18' in data) || data.isR18 is bool) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidLikeDoc(data, userId) {
+      return data.keys().hasOnly(['userId', 'createdAt']) &&
+             data.userId is string &&
+             data.userId == userId &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidAttendeeDoc(data, userId) {
+      return data.keys().hasOnly(['userId', 'createdAt']) &&
+             (!('userId' in data) || data.userId == userId) &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidPostComment(data, postId) {
+      return data.keys().hasOnly(['postId', 'authorId', 'content', 'createdAt', 'updatedAt']) &&
+             (!('postId' in data) || data.postId == postId) &&
+             data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             data.content is string &&
              data.content.size() >= 1 &&
-             data.content.size() <= 1000;
+             data.content.size() <= 1000 &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidEventComment(data, eventId) {
+      return data.keys().hasOnly(['eventId', 'authorId', 'content', 'createdAt', 'updatedAt']) &&
+             (!('eventId' in data) || data.eventId == eventId) &&
+             data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 1000 &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasOnly([
+               'organizerId',
+               'title',
+               'description',
+               'startDate',
+               'endDate',
+               'location',
+               'coverImageUrl',
+               'contents',
+               'maxAttendees',
+               'currentAttendees',
+               'status',
+               'likeCount',
+               'commentCount',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             data.organizerId is string &&
+             data.organizerId.size() >= 1 &&
+             data.organizerId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             isValidOptionalString(data, 'description', 5000) &&
+             isValidOptionalTimestamp(data, 'startDate') &&
+             isValidOptionalTimestamp(data, 'endDate') &&
+             isValidOptionalString(data, 'location', 200) &&
+             (!('coverImageUrl' in data) || data.coverImageUrl == null || (data.coverImageUrl is string && data.coverImageUrl.size() <= 1000)) &&
+             isValidOptionalList(data, 'contents', 50) &&
+             (!('maxAttendees' in data) || (data.maxAttendees is number && data.maxAttendees >= 2 && data.maxAttendees <= 100)) &&
+             (!('currentAttendees' in data) || (data.currentAttendees is number && data.currentAttendees >= 0 && data.currentAttendees <= 100)) &&
+             (!('status' in data) || data.status in ['open', 'full', 'closed']) &&
+             (!('likeCount' in data) || (data.likeCount is number && data.likeCount >= 0)) &&
+             (!('commentCount' in data) || (data.commentCount is number && data.commentCount >= 0)) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // Check that the chat recipient has not disabled incoming chats (privacySettings.chatAcceptance == 'none')
+    function recipientAcceptsChat(otherUid) {
+      let userPath = /databases/$(database)/documents/users/$(otherUid);
+      return !exists(userPath) ||
+             !('privacySettings' in get(userPath).data) ||
+             !(get(userPath).data.privacySettings is map) ||
+             get(userPath).data.privacySettings.get('chatAcceptance', 'all') != 'none';
+    }
+
+    function isValidChatMembers(members) {
+      return members is list &&
+             members.size() == 2 &&
+             members[0] is string &&
+             members[0].size() >= 1 &&
+             members[0].size() <= 128 &&
+             members[1] is string &&
+             members[1].size() >= 1 &&
+             members[1].size() <= 128 &&
+             members[0] != members[1] &&
+             request.auth.uid in members;
+    }
+
+    function isCanonicalChatRoomId(roomId, members) {
+      let expectedId = members[0] < members[1]
+        ? members[0] + '_' + members[1]
+        : members[1] + '_' + members[0];
+      return roomId == expectedId;
+    }
+
+    function chatPartnerAccepts(members) {
+      let otherUid = members[0] == request.auth.uid ? members[1] : members[0];
+      return recipientAcceptsChat(otherUid);
+    }
+
+    function isValidChatRoom(data) {
+      return data.keys().hasOnly(['members', 'lastMessage', 'lastUpdatedAt']) &&
+             isValidChatMembers(data.members) &&
+             isValidOptionalString(data, 'lastMessage', 500) &&
+             isValidOptionalTimestamp(data, 'lastUpdatedAt');
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasOnly(['senderId', 'content', 'isRead', 'createdAt']) &&
+             data.senderId is string &&
+             data.senderId == request.auth.uid &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 500 &&
+             data.isRead is bool &&
+             data.isRead == false &&
+             data.createdAt is timestamp;
     }
 
     // ===============================================================
     // Collection Rules
     // ===============================================================
 
+    // 1. User Profiles
     match /users/{userId} {
-      allow read: if true;
-      allow create, update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow read: if isOwner(userId) || (
+        'privacySettings' in resource.data &&
+        resource.data.privacySettings is map &&
+        resource.data.privacySettings.get('searchable', false) == true
+      );
+      allow create: if isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId) &&
+        isCreatedAtUnchanged() &&
+        (!('uid' in resource.data) || ('uid' in request.resource.data && request.resource.data.uid == resource.data.uid));
       allow delete: if isOwner(userId);
     }
 
+    // 2. Forum Threads & Replies
     match /threads/{threadId} {
       allow read: if true;
       allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasAll(['title', 'authorId', 'createdAt', 'latestPostAt']) &&
         request.resource.data.authorId == request.auth.uid &&
         isValidThread(request.resource.data);
       allow update: if isAuthenticated() && (
-        (request.auth.uid == resource.data.authorId && isValidThread(request.resource.data)) ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['latestPostAt'])
+        (
+          resource.data.get('authorId', '') == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          isCreatedAtUnchanged() &&
+          isValidThread(request.resource.data)
+        ) ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['latestPostAt']) &&
+          request.resource.data.latestPostAt is timestamp &&
+          request.resource.data.latestPostAt == request.time
+        )
       );
-      allow delete: if isAuthenticated() && request.auth.uid == resource.data.authorId;
+      allow delete: if isAuthenticated() && resource.data.get('authorId', '') == request.auth.uid;
 
       match /posts/{postId} {
         allow read: if true;
         allow create: if isAuthenticated() &&
+          exists(/databases/$(database)/documents/threads/$(threadId)) &&
+          request.resource.data.keys().hasAll(['authorId', 'body', 'createdAt']) &&
           request.resource.data.authorId == request.auth.uid &&
           isValidThreadPost(request.resource.data);
         allow update: if isAuthenticated() &&
-          request.auth.uid == resource.data.authorId &&
+          resource.data.get('authorId', '') == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          isCreatedAtUnchanged() &&
           isValidThreadPost(request.resource.data);
         allow delete: if isAuthenticated() && (
-          request.auth.uid == resource.data.authorId ||
-          get(/databases/$(database)/documents/threads/$(threadId)).data.authorId == request.auth.uid
+          resource.data.get('authorId', '') == request.auth.uid ||
+          (
+            exists(/databases/$(database)/documents/threads/$(threadId)) &&
+            get(/databases/$(database)/documents/threads/$(threadId)).data.get('authorId', '') == request.auth.uid
+          )
         );
       }
     }
 
+    // 3. Timeline / Novel Posts, Likes & Comments
     match /posts/{postId} {
       allow read: if true;
       allow create: if isAuthenticated() &&
-        request.auth.uid == request.resource.data.authorId &&
-        isValidOptionalString(request.resource.data, 'title', 200) &&
-        isValidOptionalString(request.resource.data, 'content', 20000);
-      // Allow owner edits or counter updates (likeCount, commentCount, updatedAt)
+        request.resource.data.keys().hasAll(['authorId', 'type', 'likeCount', 'commentCount', 'createdAt', 'updatedAt']) &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.likeCount == 0 &&
+        request.resource.data.commentCount == 0 &&
+        isValidPost(request.resource.data);
       allow update: if isAuthenticated() && (
-        request.auth.uid == resource.data.authorId ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'commentCount', 'updatedAt'])
+        // Owner content edit (ownership and counters must remain unchanged)
+        (
+          resource.data.get('authorId', '') == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          isCreatedAtUnchanged() &&
+          request.resource.data.get('likeCount', 0) == resource.data.get('likeCount', 0) &&
+          request.resource.data.get('commentCount', 0) == resource.data.get('commentCount', 0) &&
+          isValidPost(request.resource.data)
+        ) ||
+        // Atomic +/-1 likeCount update verified against likes/{uid} document state
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.likeCount is number &&
+          (
+            (
+              request.resource.data.likeCount == resource.data.get('likeCount', 0) + 1 &&
+              exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+            ) ||
+            (
+              request.resource.data.likeCount == resource.data.get('likeCount', 0) - 1 &&
+              request.resource.data.likeCount >= 0 &&
+              !exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+            )
+          )
+        ) ||
+        // Atomic +1 commentCount update
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.commentCount is number &&
+          request.resource.data.commentCount == resource.data.get('commentCount', 0) + 1
+        )
       );
-      allow delete: if isAuthenticated() && request.auth.uid == resource.data.authorId;
+      allow delete: if isAuthenticated() && resource.data.get('authorId', '') == request.auth.uid;
 
       match /likes/{userId} {
         allow read: if true;
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+          exists(/databases/$(database)/documents/posts/$(postId)) &&
+          isValidLikeDoc(request.resource.data, userId);
+        allow delete: if isOwner(userId);
       }
 
       match /comments/{commentId} {
         allow read: if true;
         allow create: if isAuthenticated() &&
-          request.auth.uid == request.resource.data.authorId &&
-          isValidComment(request.resource.data);
+          exists(/databases/$(database)/documents/posts/$(postId)) &&
+          request.resource.data.authorId == request.auth.uid &&
+          isValidPostComment(request.resource.data, postId);
         allow update: if isAuthenticated() &&
-          request.auth.uid == resource.data.authorId &&
-          isValidComment(request.resource.data);
-        allow delete: if isAuthenticated() && request.auth.uid == resource.data.authorId;
+          resource.data.get('authorId', '') == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          isCreatedAtUnchanged() &&
+          isValidPostComment(request.resource.data, postId);
+        allow delete: if isAuthenticated() && resource.data.get('authorId', '') == request.auth.uid;
       }
     }
 
+    // 4. Direct Chat Rooms & Messages
     match /chatRooms/{roomId} {
       allow read: if isAuthenticated() && request.auth.uid in resource.data.members;
       allow create: if isAuthenticated() &&
-        request.resource.data.members is list &&
-        request.resource.data.members.size() == 2 &&
-        request.auth.uid in request.resource.data.members &&
-        isValidOptionalString(request.resource.data, 'lastMessage', 500);
+        isValidChatRoom(request.resource.data) &&
+        isCanonicalChatRoomId(roomId, request.resource.data.members) &&
+        chatPartnerAccepts(request.resource.data.members);
       allow update: if isAuthenticated() &&
         request.auth.uid in resource.data.members &&
         request.resource.data.members == resource.data.members &&
-        isValidOptionalString(request.resource.data, 'lastMessage', 500);
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'lastUpdatedAt']) &&
+        isValidChatRoom(request.resource.data) &&
+        chatPartnerAccepts(resource.data.members);
+      allow delete: if false;
 
       match /messages/{messageId} {
         allow read: if isAuthenticated() &&
+          exists(/databases/$(database)/documents/chatRooms/$(roomId)) &&
           request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(roomId)).data.members;
         allow create: if isAuthenticated() &&
-          request.auth.uid == request.resource.data.senderId &&
-          request.resource.data.content is string &&
-          request.resource.data.content.size() >= 1 &&
-          request.resource.data.content.size() <= 500 &&
-          request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(roomId)).data.members &&
+          isValidChatMessage(request.resource.data) &&
+          exists(/databases/$(database)/documents/chatRooms/$(roomId)) &&
+          isValidChatMembers(get(/databases/$(database)/documents/chatRooms/$(roomId)).data.members) &&
+          chatPartnerAccepts(get(/databases/$(database)/documents/chatRooms/$(roomId)).data.members) &&
           (
-            get(/databases/$(database)/documents/chatRooms/$(roomId)).data.lastMessage == '' ||
+            get(/databases/$(database)/documents/chatRooms/$(roomId)).data.get('lastMessage', '') == '' ||
             !('lastUpdatedAt' in get(/databases/$(database)/documents/chatRooms/$(roomId)).data) ||
             request.time >= get(/databases/$(database)/documents/chatRooms/$(roomId)).data.lastUpdatedAt + duration.value(2, 's')
           );
+        allow update, delete: if false;
       }
     }
 
+    // 5. Events, Attendees, Likes & Comments
     match /events/{eventId} {
       allow read: if true;
       allow create: if isAuthenticated() &&
-        request.auth.uid == request.resource.data.organizerId &&
-        isValidOptionalString(request.resource.data, 'title', 200) &&
-        isValidOptionalString(request.resource.data, 'description', 5000);
-      // Allow organizer edits or counter updates (likeCount, commentCount, currentAttendees, updatedAt)
+        request.resource.data.keys().hasAll([
+          'organizerId',
+          'title',
+          'startDate',
+          'endDate',
+          'location',
+          'maxAttendees',
+          'contents',
+          'currentAttendees',
+          'status',
+          'likeCount',
+          'commentCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        request.resource.data.organizerId == request.auth.uid &&
+        request.resource.data.currentAttendees == 1 &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.likeCount == 0 &&
+        request.resource.data.commentCount == 0 &&
+        isValidEvent(request.resource.data);
       allow update: if isAuthenticated() && (
+        // Organizer edit (ownership and counters must remain unchanged)
         (
-          request.auth.uid == resource.data.organizerId &&
-          isValidOptionalString(request.resource.data, 'title', 200) &&
-          isValidOptionalString(request.resource.data, 'description', 5000)
+          resource.data.get('organizerId', '') == request.auth.uid &&
+          request.resource.data.organizerId == resource.data.organizerId &&
+          isCreatedAtUnchanged() &&
+          request.resource.data.get('likeCount', 0) == resource.data.get('likeCount', 0) &&
+          request.resource.data.get('commentCount', 0) == resource.data.get('commentCount', 0) &&
+          request.resource.data.get('currentAttendees', 1) == resource.data.get('currentAttendees', 1) &&
+          isValidEvent(request.resource.data)
         ) ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'commentCount', 'currentAttendees', 'updatedAt'])
+        // Atomic +/-1 likeCount update verified against events/{eventId}/likes/{uid}
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.likeCount is number &&
+          (
+            (
+              request.resource.data.likeCount == resource.data.get('likeCount', 0) + 1 &&
+              exists(/databases/$(database)/documents/events/$(eventId)/likes/$(request.auth.uid))
+            ) ||
+            (
+              request.resource.data.likeCount == resource.data.get('likeCount', 0) - 1 &&
+              request.resource.data.likeCount >= 0 &&
+              !exists(/databases/$(database)/documents/events/$(eventId)/likes/$(request.auth.uid))
+            )
+          )
+        ) ||
+        // Atomic +1 commentCount update
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.commentCount is number &&
+          request.resource.data.commentCount == resource.data.get('commentCount', 0) + 1
+        ) ||
+        // Atomic +/-1 currentAttendees update verified against events/{eventId}/attendees/{uid}
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentAttendees', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.currentAttendees is number &&
+          (
+            (
+              request.resource.data.currentAttendees == resource.data.get('currentAttendees', 1) + 1 &&
+              request.resource.data.currentAttendees <= resource.data.get('maxAttendees', 100) &&
+              exists(/databases/$(database)/documents/events/$(eventId)/attendees/$(request.auth.uid))
+            ) ||
+            (
+              request.resource.data.currentAttendees == resource.data.get('currentAttendees', 1) - 1 &&
+              request.resource.data.currentAttendees >= 0 &&
+              !exists(/databases/$(database)/documents/events/$(eventId)/attendees/$(request.auth.uid))
+            )
+          )
+        )
       );
-      allow delete: if isAuthenticated() && request.auth.uid == resource.data.organizerId;
+      allow delete: if isAuthenticated() && resource.data.get('organizerId', '') == request.auth.uid;
 
       match /attendees/{userId} {
         allow read: if true;
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+          exists(/databases/$(database)/documents/events/$(eventId)) &&
+          isValidAttendeeDoc(request.resource.data, userId);
+        allow delete: if isOwner(userId);
       }
 
       match /likes/{userId} {
         allow read: if true;
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+          exists(/databases/$(database)/documents/events/$(eventId)) &&
+          isValidLikeDoc(request.resource.data, userId);
+        allow delete: if isOwner(userId);
       }
 
       match /comments/{commentId} {
         allow read: if true;
         allow create: if isAuthenticated() &&
-          request.auth.uid == request.resource.data.authorId &&
-          isValidComment(request.resource.data);
+          exists(/databases/$(database)/documents/events/$(eventId)) &&
+          request.resource.data.authorId == request.auth.uid &&
+          isValidEventComment(request.resource.data, eventId);
         allow update: if isAuthenticated() &&
-          request.auth.uid == resource.data.authorId &&
-          isValidComment(request.resource.data);
-        allow delete: if isAuthenticated() && request.auth.uid == resource.data.authorId;
+          resource.data.get('authorId', '') == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          isCreatedAtUnchanged() &&
+          isValidEventComment(request.resource.data, eventId);
+        allow delete: if isAuthenticated() && resource.data.get('authorId', '') == request.auth.uid;
       }
+    }
+
+    // 6. Default Deny for all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

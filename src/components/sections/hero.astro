@@ -21,6 +21,15 @@
     たくさんのおともだちと仲よくしようね🎀
   </p>
 
+  <div class="hero-guide-cta">
+    <a href="/aboutabdl" class="hero-guide-btn">
+      🧷 はじめての方へ：ABDLとは？（意味と楽しみ方ガイド）
+    </a>
+    <a href="/aboutlittle" class="hero-guide-sublink">
+      🧸 リトルのこころのすがたを見る →
+    </a>
+  </div>
+
   <div class="hero-r18-notice">
     <small>
       ※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。
@@ -48,6 +57,44 @@
     margin: 0 0 1rem 0;
     font-size: 1rem;
     line-height: 1.85;
+  }
+  .hero-guide-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 1.2rem 0;
+  }
+  .hero-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fff5f8 0%, #fffafc 100%);
+    border: 2px solid #f78fb3;
+    color: #d36ba6;
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(240, 120, 180, 0.18);
+    transition: all 0.2s ease;
+  }
+  .hero-guide-btn:hover {
+    background: #ffe0e6;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(240, 120, 180, 0.28);
+  }
+  .hero-guide-sublink {
+    color: #a05585;
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .hero-guide-sublink:hover {
+    color: #d36ba6;
+    text-decoration: underline;
   }
   .hero-r18-notice {
     background: #fff5f5;

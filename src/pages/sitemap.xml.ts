@@ -40,12 +40,10 @@ export const GET: APIRoute = async () => {
 
   const entries: SitemapEntry[] = [
     { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },
+    { loc: `${SITE_URL}/aboutabdl`, changefreq: 'monthly', priority: '0.9' },
+    { loc: `${SITE_URL}/aboutlittle`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE_URL}/messageboard`, lastmod: latestThreadDate, changefreq: 'hourly', priority: '0.9' },
     { loc: `${SITE_URL}/events`, lastmod: latestEventDate, changefreq: 'daily', priority: '0.9' },
-    { loc: `${SITE_URL}/timeline`, changefreq: 'hourly', priority: '0.8' },
-    { loc: `${SITE_URL}/users`, changefreq: 'daily', priority: '0.8' },
-    { loc: `${SITE_URL}/aboutabdl`, changefreq: 'monthly', priority: '0.8' },
-    { loc: `${SITE_URL}/aboutlittle`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE_URL}/gallery`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE_URL}/literature`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE_URL}/literature/businesswoman`, changefreq: 'monthly', priority: '0.7' },

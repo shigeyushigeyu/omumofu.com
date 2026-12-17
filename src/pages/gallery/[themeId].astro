@@ -11,67 +11,79 @@ import { THEMES_MAP } from "../../data/galleryThemes";
 const { themeId } = Astro.params;
 const theme = THEMES_MAP[themeId || ''];
 
-// 無効なテーマIDの場合は画廊インデックスにリダイレクト
+// 無効なテーマIDの場合は適切な 404 ステータスを返す（ソフト404防止）
 if (!theme) {
-  return Astro.redirect('/gallery');
+  Astro.response.status = 404;
 }
 
-const initialImages = theme.imageIds.slice(0, 24);
+const initialImages = theme ? theme.imageIds.slice(0, 24) : [];
 ---
 
 <Layout
-  title={`${theme.title} - おむつ画廊`}
-  description={`おむつ画廊「${theme.title}」アルバム（全${theme.imageIds.length}枚）。${theme.desc} ABDL愛好家・リトルのためのイラスト＆フォトギャラリーです。`}
-  breadcrumbs={[
+  title={theme ? `${theme.title} - おむつ画廊` : 'アルバムが見つかりません - おむつ画廊'}
+  description={theme ? `おむつ画廊「${theme.title}」アルバム（全${theme.imageIds.length}枚）。${theme.desc} ABDL愛好家・リトルのためのイラスト＆フォトギャラリーです。` : 'お探しの画廊アルバムは存在しないか移動しました。'}
+  noindex={!theme}
+  breadcrumbs={theme ? [
     { name: "おむもふ", url: "/" },
     { name: "おむつ画廊", url: "/gallery" },
     { name: theme.title, url: `/gallery/${theme.id}` },
-  ]}
+  ] : undefined}
 >
-  <AppBar title={`画廊: ${theme.title}`} />
+  <AppBar title={theme ? `画廊: ${theme.title}` : "おむつ画廊"} />
   
   <!-- ヒーローヘッダー -->
   <header class="gallery-hero">
     <div class="breadcrumb">
       <a href="/gallery" class="back-link-top">🧸 画廊一覧に戻る</a>
     </div>
-    <h1>{theme.emoji} {theme.title}</h1>
-    <p>{theme.desc}</p>
-    <div class="stats-pills">
-      <span class="pill">📁 {theme.imageIds.length} 枚の画像</span>
-    </div>
+    <h1>{theme ? `${theme.emoji} ${theme.title}` : '🧸 アルバムが見つかりませんでした'}</h1>
+    <p>{theme ? theme.desc : '指定されたテーマのアルバムは存在しないか、URLが変更された可能性があります。'}</p>
+    {theme && (
+      <div class="stats-pills">
+        <span class="pill">📁 {theme.imageIds.length} 枚の画像</span>
+      </div>
+    )}
   </header>
 
   <!-- 隠しデータホルダー（JSにテーマIDを引き渡すため） -->
-  <div id="theme-data-holder" data-theme-id={theme.id} style="display: none;"></div>
+  <div id="theme-data-holder" data-theme-id={theme?.id || ''} style="display: none;"></div>
 
   <!-- ギャラリー・メインコンテナ -->
   <main class="gallery-container">
-    {theme.imageIds.length === 0 && (
+    {!theme ? (
+      <div class="empty-gallery-message">
+        <p>お探しのアルバムは見つかりませんでした🍼 下のボタンから画廊一覧を見てみてね！</p>
+      </div>
+    ) : theme.imageIds.length === 0 ? (
       <div class="empty-gallery-message">
         <p>🍼 ただいま画像を準備中だよ。お楽しみに！ 🧸</p>
       </div>
+    ) : null}
+    {theme && (
+      <div class="gallery-masonry" id="gallery-masonry">
+        {initialImages.map(id => (
+          <div class="gallery-item" data-image-id={id}>
+            <div class="skeleton-shimmer"></div>
+            <img 
+              src={`/assets/images/gallery/${theme.id}/${id}.webp`} 
+              alt={`${theme.title} No.${id}`} 
+              loading="lazy" 
+              decoding="async"
+              class="gallery-image"
+              onload="this.previousElementSibling.remove(); this.style.opacity=1;"
+            />
+            <div class="gallery-item-info">No.{id}</div>
+          </div>
+        ))}
+      </div>
     )}
-    <div class="gallery-masonry" id="gallery-masonry">
-      {initialImages.map(id => (
-        <div class="gallery-item" data-image-id={id}>
-          <div class="skeleton-shimmer"></div>
-          <img 
-            src={`/assets/images/gallery/${theme.id}/${id}.png`} 
-            alt={`${theme.title} No.${id}`} 
-            loading="lazy" 
-            class="gallery-image"
-            onload="this.previousElementSibling.remove(); this.style.opacity=1;"
-          />
-          <div class="gallery-item-info">No.{id}</div>
-        </div>
-      ))}
-    </div>
 
     <!-- もっと見るボタン -->
-    <div class="load-more-container">
-      <button id="load-more-btn" class="load-more-btn">もっと見る 🍼</button>
-    </div>
+    {theme && (
+      <div class="load-more-container">
+        <button id="load-more-btn" class="load-more-btn">もっと見る 🍼</button>
+      </div>
+    )}
 
     <!-- 戻るフッターリンク -->
     <div class="gallery-footer-actions">
@@ -125,8 +137,8 @@ const initialImages = theme.imageIds.slice(0, 24);
   const imageIds = theme ? theme.imageIds : [];
 
   // DOM要素
-  const galleryMasonry = document.getElementById('gallery-masonry')!;
-  const loadMoreBtn = document.getElementById('load-more-btn') as HTMLButtonElement;
+  const galleryMasonry = document.getElementById('gallery-masonry');
+  const loadMoreBtn = document.getElementById('load-more-btn') as HTMLButtonElement | null;
   
   // ライトボックス要素
   const lightbox = document.getElementById('lightbox')!;
@@ -141,23 +153,25 @@ const initialImages = theme.imageIds.slice(0, 24);
   const lightboxContentWrapper = document.getElementById('lightbox-content-wrapper')!;
   const lightboxImageContainer = document.getElementById('lightbox-image-container')!;
 
-  // 1. 初回のボタン表示初期設定
-  updateLoadMoreButtonVisibility();
+  if (theme && galleryMasonry && loadMoreBtn) {
+    // 1. 初回のボタン表示初期設定
+    updateLoadMoreButtonVisibility();
 
-  // 2. もっと見るボタンイベント
-  loadMoreBtn.addEventListener('click', loadMoreImages);
+    // 2. もっと見るボタンイベント
+    loadMoreBtn.addEventListener('click', loadMoreImages);
 
-  // 3. ギャラリー画像クリック（イベント委譲による高速化）
-  galleryMasonry.addEventListener('click', (e) => {
-    const item = (e.target as HTMLElement).closest('.gallery-item');
-    if (!item) return;
+    // 3. ギャラリー画像クリック（イベント委譲による高速化）
+    galleryMasonry.addEventListener('click', (e) => {
+      const item = (e.target as HTMLElement).closest('.gallery-item');
+      if (!item) return;
 
-    const imgId = item.getAttribute('data-image-id')!;
-    const index = imageIds.indexOf(imgId);
-    if (index !== -1) {
-      openLightbox(index);
-    }
-  });
+      const imgId = item.getAttribute('data-image-id')!;
+      const index = imageIds.indexOf(imgId);
+      if (index !== -1) {
+        openLightbox(index);
+      }
+    });
+  }
 
   // 4. ライトボックスイベント
   lightboxClose.addEventListener('click', closeLightbox);
@@ -188,7 +202,7 @@ const initialImages = theme.imageIds.slice(0, 24);
 
   // 画像を追加で読み込む
   function loadMoreImages() {
-    if (!theme) return;
+    if (!theme || !galleryMasonry) return;
 
     const nextBatch = imageIds.slice(loadedCount, loadedCount + 24);
     
@@ -200,9 +214,10 @@ const initialImages = theme.imageIds.slice(0, 24);
       card.innerHTML = `
         <div class="skeleton-shimmer"></div>
         <img 
-          src="/assets/images/gallery/${theme.id}/${id}.png" 
+          src="/assets/images/gallery/${theme.id}/${id}.webp" 
           alt="${theme.title} No.${id}" 
           loading="lazy" 
+          decoding="async"
           class="gallery-image"
         />
         <div class="gallery-item-info">No.${id}</div>
@@ -225,6 +240,7 @@ const initialImages = theme.imageIds.slice(0, 24);
 
   // もっと見るボタンの表示/非表示の切り替え
   function updateLoadMoreButtonVisibility() {
+    if (!loadMoreBtn) return;
     if (loadedCount >= imageIds.length) {
       loadMoreBtn.disabled = true;
     } else {
@@ -267,7 +283,7 @@ const initialImages = theme.imageIds.slice(0, 24);
     if (!theme) return;
 
     const imgId = imageIds[activeImageIndex];
-    const imagePath = `/assets/images/gallery/${theme.id}/${imgId}.png`;
+    const imagePath = `/assets/images/gallery/${theme.id}/${imgId}.webp`;
 
     lightboxImg.src = imagePath;
     lightboxTitle.textContent = `${theme.title} No.${imgId}`;
@@ -276,7 +292,7 @@ const initialImages = theme.imageIds.slice(0, 24);
     
     // ダウンロード/保存用のパスを設定
     lightboxDownload.href = imagePath;
-    lightboxDownload.download = `omumofu-${themeId}-${imgId}.png`;
+    lightboxDownload.download = `omumofu-${themeId}-${imgId}.webp`;
 
     // 画像のロード完了時にフェードイン
     lightboxImg.onload = () => {
@@ -372,38 +388,37 @@ const initialImages = theme.imageIds.slice(0, 24);
     box-shadow: 0 2px 5px rgba(0,0,0,0.02);
   }
 
-  /* Masonry (ピンタレスト風) レイアウト */
+  /* グリッドレイアウト（画像遅延ロード時のカラム組み直しによるCLSを防止） */
   .gallery-masonry {
-    column-count: 1;
-    column-gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 16px;
     margin-top: 40px;
-    transition: opacity 0.2s ease-in-out;
   }
   @media (min-width: 480px) {
     .gallery-masonry {
-      column-count: 2;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
     }
   }
   @media (min-width: 768px) {
     .gallery-masonry {
-      column-count: 3;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @media (min-width: 1024px) {
     .gallery-masonry {
-      column-count: 4;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  /* ギャラリーアイテム */
+  /* ギャラリーアイテム（アスペクト比を予約してCLSゼロ化） */
   .gallery-item {
-    display: inline-block;
     width: 100%;
-    margin-bottom: 20px;
-    break-inside: avoid;
+    aspect-ratio: 3 / 4;
     border-radius: 16px;
     overflow: hidden;
-    background-color: white;
+    background-color: #f7f3f0;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(0, 0, 0, 0.03);
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
@@ -417,7 +432,7 @@ const initialImages = theme.imageIds.slice(0, 24);
 
   .gallery-image {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
     object-fit: cover;
     opacity: 0;

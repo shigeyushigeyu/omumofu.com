@@ -38,7 +38,7 @@ import '../styles/common.css';
 </Layout>
 
 <script>
-  import { auth, googleProvider } from '../lib/firebase';
+  import { auth, googleProvider } from '../lib/firebaseAuth';
   import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
 
   const loggedOutState = document.getElementById('logged-out-state')!;
