@@ -16,9 +16,11 @@ import {
   onSnapshot,
   serverTimestamp,
   Timestamp,
-  increment
+  increment,
+  writeBatch
 } from 'firebase/firestore';
 import type { UserProfile, Post, Comment, ChatRoom, Message, EventModel } from '../types/schema';
+import { generateInitialIdentityFromUid } from './defaultProfile';
 
 // Helper to safely convert Firestore Timestamp to JS Date
 const toDate = (timestamp: any): Date => {
@@ -91,6 +93,90 @@ export const getUserProfile = async (uid: string, forceRefresh: boolean = false)
 
   inFlightProfilePromises.set(uid, fetchPromise);
   return fetchPromise;
+};
+
+/**
+ * 初回ログイン時に users/{uid} が未作成であれば、Google等の実名を一切使わず
+ * ランダムな仮名（例: ふわふわペンギン#104）＋初期アイコンで自動生成する
+ */
+export const ensureUserProfile = async (
+  uid: string
+): Promise<{ profile: UserProfile; isNewlyCreated: boolean }> => {
+  const docRef = doc(db, 'users', uid);
+  const docSnap = await getDoc(docRef);
+  const initialIdentity = generateInitialIdentityFromUid(uid);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    const needsFallback = !data.displayName || !data.profileImageUrl;
+    const resolvedDisplayName = data.displayName || initialIdentity.displayName;
+    const resolvedAvatar = data.profileImageUrl || initialIdentity.profileImageUrl;
+
+    if (needsFallback) {
+      await setDoc(
+        docRef,
+        {
+          displayName: resolvedDisplayName,
+          profileImageUrl: resolvedAvatar,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
+
+    const profile: UserProfile = {
+      uid: docSnap.id,
+      displayName: resolvedDisplayName,
+      profileImageUrl: resolvedAvatar,
+      bio: data.bio || '',
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      kokoro: data.kokoro || '',
+      tokimeki: Array.isArray(data.tokimeki) ? data.tokimeki : [],
+      privacySettings: {
+        searchable: data.privacySettings?.searchable ?? true,
+        chatAcceptance: data.privacySettings?.chatAcceptance ?? 'all',
+      },
+      createdAt: toDate(data.createdAt),
+      updatedAt: toDate(data.updatedAt),
+    };
+    userProfileCache.set(uid, profile);
+    return { profile, isNewlyCreated: false };
+  }
+
+  const now = new Date();
+  await setDoc(docRef, {
+    uid,
+    displayName: initialIdentity.displayName,
+    profileImageUrl: initialIdentity.profileImageUrl,
+    bio: '',
+    tags: [],
+    kokoro: '',
+    tokimeki: [],
+    privacySettings: {
+      searchable: true,
+      chatAcceptance: 'all',
+    },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  const newProfile: UserProfile = {
+    uid,
+    displayName: initialIdentity.displayName,
+    profileImageUrl: initialIdentity.profileImageUrl,
+    bio: '',
+    tags: [],
+    kokoro: '',
+    tokimeki: [],
+    privacySettings: {
+      searchable: true,
+      chatAcceptance: 'all',
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+  userProfileCache.set(uid, newProfile);
+  return { profile: newProfile, isNewlyCreated: true };
 };
 
 /**
@@ -517,4 +603,94 @@ export const deleteEvent = async (eventId: string): Promise<void> => {
     console.error("Error deleting event:", error);
     throw error;
   }
+};
+
+/**
+ * 今日の2択アンケートの集計結果と自分の投票状態を取得
+ */
+export const getDailyPollState = async (
+  pollId: string,
+  uid?: string
+): Promise<{ optionACount: number; optionBCount: number; myChoice: 'A' | 'B' | null }> => {
+  let optionACount = 0;
+  let optionBCount = 0;
+  let myChoice: 'A' | 'B' | null = null;
+
+  try {
+    const pollSnap = await getDoc(doc(db, 'dailyPolls', pollId));
+    if (pollSnap.exists()) {
+      const data = pollSnap.data();
+      optionACount = typeof data.optionACount === 'number' ? data.optionACount : 0;
+      optionBCount = typeof data.optionBCount === 'number' ? data.optionBCount : 0;
+    }
+
+    if (uid) {
+      const voteSnap = await getDoc(doc(db, 'dailyPolls', pollId, 'votes', uid));
+      if (voteSnap.exists()) {
+        const choice = voteSnap.data()?.choice;
+        if (choice === 'A' || choice === 'B') {
+          myChoice = choice;
+        }
+      }
+    }
+  } catch (error) {
+    console.warn('Error fetching daily poll state:', error);
+  }
+
+  return { optionACount, optionBCount, myChoice };
+};
+
+/**
+ * 今日の2択アンケートに1タップで匿名投票する（誰がどちらに入れたかは本人のみ閲覧可能）
+ */
+export const voteDailyPoll = async (
+  pollId: string,
+  uid: string,
+  choice: 'A' | 'B'
+): Promise<{ optionACount: number; optionBCount: number; myChoice: 'A' | 'B' }> => {
+  const pollRef = doc(db, 'dailyPolls', pollId);
+  const voteRef = doc(db, 'dailyPolls', pollId, 'votes', uid);
+
+  const [pollSnap, existingVoteSnap] = await Promise.all([getDoc(pollRef), getDoc(voteRef)]);
+  if (existingVoteSnap.exists()) {
+    const prevChoice = existingVoteSnap.data()?.choice === 'B' ? 'B' : 'A';
+    const data = pollSnap.exists() ? pollSnap.data() : {};
+    return {
+      optionACount: typeof data?.optionACount === 'number' ? data.optionACount : 0,
+      optionBCount: typeof data?.optionBCount === 'number' ? data.optionBCount : 0,
+      myChoice: prevChoice,
+    };
+  }
+
+  const batch = writeBatch(db);
+  batch.set(voteRef, {
+    userId: uid,
+    choice,
+    createdAt: serverTimestamp(),
+  });
+
+  let nextA = choice === 'A' ? 1 : 0;
+  let nextB = choice === 'B' ? 1 : 0;
+
+  if (pollSnap.exists()) {
+    const data = pollSnap.data();
+    const curA = typeof data.optionACount === 'number' ? data.optionACount : 0;
+    const curB = typeof data.optionBCount === 'number' ? data.optionBCount : 0;
+    nextA = choice === 'A' ? curA + 1 : curA;
+    nextB = choice === 'B' ? curB + 1 : curB;
+    batch.update(pollRef, {
+      optionACount: nextA,
+      optionBCount: nextB,
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    batch.set(pollRef, {
+      optionACount: nextA,
+      optionBCount: nextB,
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  await batch.commit();
+  return { optionACount: nextA, optionBCount: nextB, myChoice: choice };
 };

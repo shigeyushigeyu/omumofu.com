@@ -1,17 +1,44 @@
 @import "tailwindcss";
 
-html, body {
-  height: 100%;
+:root {
+  --paper: #fffbfb;
+  --ink: #664158;
+  --plum: #884563;
+  --brand: #d85887;
+  --rose: #ae3569;
+  --action: linear-gradient(#cb4b7c, #be3e70);
+  --blush: #ffe6ee;
+  --stitch: #f4b9cd;
+  --mint: #e2f8f3;
+  --mint-line: #9cdacd;
+  --teal: #276c64;
+  --soft-shadow: 0 8px 26px #85416412, 0 2px 5px #85416408;
+  --rounded: 'M PLUS Rounded 1c', sans-serif;
+  --hand: 'Hachi Maru Pop', var(--rounded);
+  scroll-padding-top: 76px;
+}
+body {
   margin: 0;
-  padding: 0;
-  background-color: #e6ffec; /* 薄いクリームに近い緑 */
+  min-height: 100vh;
+  display: flow-root;
+  background: var(--paper);
+  font-family: var(--rounded);
+  color: var(--ink);
 }
-
-.body {
-  font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', sans-serif;
-  background-color: #e6ffec;
+.pastel-sky {
+  background-color: var(--paper);
+  background-image:
+    url('/assets/home/clouds.svg'),
+    url('/assets/home/stardust.svg'),
+    radial-gradient(ellipse 50% 240px at 90% 80px, #e1dcffbf, transparent),
+    radial-gradient(ellipse 55% 210px at 12% 90px, #ffd8e6, transparent),
+    linear-gradient(#ffebf5 70px, #fff4ed 240px, var(--paper) 288px);
+  background-size: 1120px 274px, 540px 320px, auto, auto, auto;
+  background-position: center 64px, center 64px, center, center, center;
+  background-repeat: repeat-x, repeat-x, no-repeat, no-repeat, no-repeat;
 }
-
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+:where(input, textarea, select) { accent-color: var(--rose); }
 /* --- 背景動画のスタイル --- */
 .background-video {
   position: fixed;
@@ -24,70 +51,57 @@ html, body {
   z-index: -1;
 }
 
-/* --- メインコンテンツのエリア --- */
 main {
   max-width: 800px;
-  margin: 3rem auto;
-  padding: 1.5rem 1.15rem;
-  font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
-  box-sizing: border-box;
-  
-  /* 薄い白（少し透明）にして、背景の緑と馴染ませます */
-  background-color: rgba(255, 255, 255, 0.85); 
-
-  border-radius: 25px;
-  
-  /* 枠線を点線の淡い緑にします */
-  border: 3px dotted #a2e4b8; 
-  
-  box-shadow: 0 10px 30px rgba(120, 180, 140, 0.2);
+  margin: 84px auto 48px;
+  padding: 1.5rem 1rem;
 }
 
-@media screen and (min-width: 640px) {
-  main {
-    padding: 2.5rem 3rem;
-  }
-}
-
-/* --- メインタイトル (一番大きな見出し) --- */
-h1 {
-  color: #d36ba6;
+h1, h2 {
+  color: var(--plum);
   text-align: center;
-  font-size: 1.95rem;
-  margin-bottom: 1.5rem;
-  
-  /* 白い縁取りを少し太くして、文字をくっきりさせます */
-  text-shadow: 2px 2px 4px #fff, -2px -2px 4px #fff;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
+h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; }
+h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; }
 
-@media screen and (min-width: 640px) {
-  h1 {
-    font-size: 2.8rem;
-  }
-}
-
-/* 待機中のリトルの見出し（小さめで柔らかく） */
-h1.little-waiting {
-  font-size: 2rem;
-  margin-top: 3rem;
-  margin-bottom: 1rem;
-  color: #e889b3;
-}
-
-/* --- サブ見出し --- */
-h2 {
+/* トップの各コーナーと、リンク先の見出しを揃える */
+.room-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 22px);
+  margin: 0 auto 16px;
+  font: 400 clamp(1.35rem, 2.3vw, 2rem)/1.5 var(--hand);
   text-align: center;
-  padding: 1rem 2rem;
-  border-radius: 50px; /* 完全に丸いカプセル型にして、可愛さを強調 */
-  box-shadow: 0 4px 10px rgba(240, 120, 180, 0.25);
-  font-size: 1.5rem;
-  color: #a05585;
-  margin: 3rem 0 1.5rem; /* 上下の余白を調整 */
-  font-weight: 600;
-  
-  /* ▼▼▼ アクセントとして、ほぼ不透明で可愛い白背景を残します ▼▼▼ */
-  background-color: rgba(255, 250, 252, 0.95); 
+  color: var(--plum);
+  -webkit-text-stroke: .75px;
+  letter-spacing: .06em;
+  text-shadow: 0 2px white, 0 0 12px white;
+  text-wrap: balance;
 }
+.room-title::before, .room-title::after {
+  content: "";
+  flex: 0 1 clamp(34px, 11vw, 92px);
+  min-width: 24px;
+  height: 26px;
+  background: url('/assets/home/flourish.svg') center / contain no-repeat;
+}
+.room-title::after { transform: scaleX(-1); }
+
+.breadcrumb-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #79566d;
+  font-size: .9rem;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+.breadcrumb-nav a { color: var(--rose); font-weight: 700; }
+.breadcrumb-nav a:hover { text-decoration: underline; }
 
 /* --- 通常の文章 --- */
 p {
@@ -97,7 +111,7 @@ p {
   text-align: center;
 }
 
-/* --- (他のスタイルは、ほぼ変更なしでも大丈夫です) --- */
+
 .catchphrase {
   font-size: 1.2rem;
   font-weight: bold;
@@ -117,23 +131,26 @@ p {
     flex-wrap: wrap;
 }
 
-.btn {
-    display: inline-block;
-    padding: 12px 28px;
-    border-radius: 50px;
-    background-color: #ffc0cb;
-    color: #ffffff;
-    font-size: 1.1rem;
-    font-weight: bold;
-    text-decoration: none;
-    box-shadow: 0 4px 10px rgba(200, 150, 160, 0.4);
-    transition: all 0.3s ease;
+.btn, .save-btn, .primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--action);
+  box-shadow: 0 4px #ac345e, 0 9px 16px #be528328;
+  color: white;
+  font: 800 1rem/1.5 var(--rounded);
+  cursor: pointer;
 }
-
-.btn:hover {
-    background-color: #fca8ba;
-    transform: translateY(-3px); 
-    box-shadow: 0 6px 15px rgba(200, 150, 160, 0.5);
+:is(.btn, .save-btn, .primary-action):hover:not(:disabled) { background: var(--rose); }
+:is(.btn, .save-btn, .primary-action):disabled {
+  opacity: .55;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .image-wrapper {
@@ -148,17 +165,6 @@ p {
   object-fit: contain;
 }
 
-/* HachiMaruPop エイリアス（Google Fonts の Hachi Maru Pop へ統合し 4.2MB TTF の全件DLを廃止） */
-@font-face {
-  font-family: 'HachiMaruPop';
-  src: local('Hachi Maru Pop');
-  font-display: swap;
-}
-
-/* その他のスタイルはそのまま */
-.catchphrase {
-    /* ... */
-}
 
 /* 表示位置 */
 .center-wrapper {
@@ -270,4 +276,30 @@ p {
   color: #000;          /* 文字色を黒に */
   line-height: 1;
   user-select: none;
+}
+/* 写真・動画・文庫の見出しは背景の雲に重ね、作品の表示領域を広く取る */
+.gallery-hero, .cinema-hero, .literature-hero {
+  text-align: center;
+  margin: 64px auto 0;
+  padding: clamp(36px, 5vw, 64px) 16px 40px;
+}
+.gallery-hero p, .cinema-hero p, .literature-hero p {
+  max-width: 700px;
+  margin: auto;
+  color: var(--ink);
+  line-height: 1.8;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+.event-page {
+  max-width: 960px;
+  padding: 16px 0;
+}
+@media (max-width: 639px) {
+  .pastel-sky {
+    background-size: 840px auto, 400px auto, auto, auto, auto;
+    background-position: center 84px, center 64px, center, center, center;
+  }
+  .room-title { gap: 6px; font-size: clamp(1.125rem, 5.5vw, 1.35rem); }
+  .room-title::before, .room-title::after { flex-basis: 10vw; }
 }

@@ -217,7 +217,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({ postId, curren
                         </a>
                         <button 
                           onClick={() => handleReplyClick(c.authorProfile?.displayName || '名無しのおともだち')}
-                          style={{ background: 'none', border: 'none', color: '#8cc63f', fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
+                          style={{ background: 'none', border: 'none', color: 'var(--teal)', fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
                         >
                           おへんじ
                         </button>
@@ -245,7 +245,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({ postId, curren
                       target.style.height = `${Math.min(target.scrollHeight, 100)}px`;
                     }}
                   />
-                  <button type="submit" disabled={submittingComment || !commentInput.trim()} style={{ background: 'none', border: 'none', color: commentInput.trim() ? '#8cc63f' : '#ccc', fontWeight: 'bold', padding: '10px', cursor: commentInput.trim() ? 'pointer' : 'default' }}>
+                  <button type="submit" disabled={submittingComment || !commentInput.trim()} style={{ background: 'none', border: 'none', color: commentInput.trim() ? 'var(--teal)' : '#ccc', fontWeight: 'bold', padding: '10px', cursor: commentInput.trim() ? 'pointer' : 'default' }}>
                     {submittingComment ? <Loader2 className="animate-spin" size={20} /> : '送信'}
                   </button>
                 </form>

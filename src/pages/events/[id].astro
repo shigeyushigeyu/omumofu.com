@@ -107,12 +107,12 @@ const initialOrganizer = ssrEvent?.organizerId
 >
   <AppBar title="イベント詳細" />
   
-  <div class="min-h-screen pt-10 pb-20">
+  <main class="event-page">
     <EventDetail
       eventId={id as string}
       initialEvent={ssrEvent}
       initialOrganizer={initialOrganizer}
       client:load
     />
-  </div>
+  </main>
 </Layout>

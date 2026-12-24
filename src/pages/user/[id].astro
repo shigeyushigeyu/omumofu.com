@@ -79,7 +79,7 @@ const profileSchema = isPublicUser && ssrUser ? {
         <div class="avatar-upload-container">
           <div class="avatar-preview" style="cursor: default;">
             <img id="user-avatar-img" src="" alt="プロフィール画像" style="display: none;" />
-            <span id="user-avatar-placeholder" style="color: #d36ba6; font-size: 0.9rem; font-weight: bold;">No Image</span>
+            <span id="user-avatar-placeholder" style="color: var(--rose); font-size: 0.9rem; font-weight: bold;">No Image</span>
           </div>
         </div>
 
@@ -256,7 +256,7 @@ const profileSchema = isPublicUser && ssrUser ? {
       kokoroArea.innerHTML = `
         <div class="category-group" style="margin-bottom: 0;">
           <h3 class="category-title">${escapeHTML(kokoro.category)}</h3>
-          <div class="option-card" style="cursor: default; border-color: #8cc63f; background-color: #fafffa;">
+          <div class="option-card" style="cursor: default; border-color: var(--teal); background-color: #f4fffb;">
             <span class="option-content">
               <strong class="option-title">${escapeHTML(kokoro.label)}</strong>
               <span class="option-desc">${escapeHTML(kokoro.desc)}</span>
@@ -277,8 +277,8 @@ const profileSchema = isPublicUser && ssrUser ? {
           const badge = document.createElement('div');
           badge.className = 'option-card';
           badge.style.cursor = 'default';
-          badge.style.borderColor = '#8cc63f';
-          badge.style.backgroundColor = '#fafffa';
+          badge.style.borderColor = 'var(--teal)';
+          badge.style.backgroundColor = '#f4fffb';
           badge.innerHTML = `
             <span class="option-content">
               <strong class="option-title">${escapeHTML(tokimeki.label)}</strong>
@@ -370,15 +370,15 @@ const profileSchema = isPublicUser && ssrUser ? {
 
 <style>
   .self-tag {
-    background-color: #eef9e6;
-    color: #8cc63f;
-    border: 1px dashed #b5f57c;
+    background-color: var(--mint);
+    color: var(--teal);
+    border: 1px dashed var(--mint-line);
     font-size: 0.85rem;
     padding: 4px 12px;
     border-radius: 12px;
     margin-top: 8px;
     font-weight: bold;
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
 
   .loading-state, .error-state {
@@ -386,7 +386,7 @@ const profileSchema = isPublicUser && ssrUser ? {
     padding: 40px 0;
     color: #666;
     font-size: 1.1rem;
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   .error-state p {
     color: #e64980;
@@ -421,7 +421,7 @@ const profileSchema = isPublicUser && ssrUser ? {
     padding: 6px 14px;
     border-radius: 9999px;
     font-size: 0.95rem;
-    color: #d36ba6;
+    color: var(--rose);
     font-weight: bold;
   }
 
@@ -434,7 +434,7 @@ const profileSchema = isPublicUser && ssrUser ? {
   .back-btn {
     display: inline-block;
     background-color: #fffafc;
-    color: #d36ba6;
+    color: var(--rose);
     border: 2px dashed #ffc0cb;
     border-radius: 9999px;
     padding: 12px 28px;
@@ -442,7 +442,7 @@ const profileSchema = isPublicUser && ssrUser ? {
     font-weight: bold;
     text-decoration: none;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   .back-btn:hover {
     background-color: #ffe0e6;

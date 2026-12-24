@@ -5,30 +5,37 @@ import AppBar from "../components/shared/AppBar.astro";
 import '../styles/common.css';
 
 import { GALLERY_THEMES } from "../data/galleryThemes";
+import { GalleryFeaturedCard } from "../components/react/gallery/GalleryFeaturedCard";
+
+// 最新画像のテーマIDと画像ID
+const latestThemeId = "pastelcute";
+const latestImageId = "004";
 ---
 
 <Layout
   title="おむつ画廊"
   description="おむもふのおむつ画廊です。ABDL（Adult Baby / Diaper Lover）愛好家やリトルの世界観を表現したかわいいおむつ写真やイラストを、テーマ（アルバム）ごとに集めたギャラリーページです。"
-  dateModified="2026-12-15"
+  dateModified="2026-12-24"
 >
   <AppBar title="おむつ画廊" />
   
   <!-- ヒーローヘッダー -->
   <header class="gallery-hero">
-    <h1>おむつ画廊 🧸</h1>
+    <h1 class="room-title">おむつ画廊</h1>
     <p>
-      おむもふの「おむつ画廊」へようこそ！ここはABDL・リトルの世界観を表現したかわいいおむつ写真やイラストをテーマ（アルバム）ごとに集めたギャラリーだよ。気になるテーマを選んで覗いてみてね！<br>
-      <small style="color: #e57373; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。</small>
+      写真とイラストを、テーマごとに集めました。<br />気になるアルバムを開いてみてね。<br>
+      <small style="color: #984763; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。</small>
     </p>
     <div class="gallery-update-info">
-      <time datetime="2026-12-15" class="update-date">2026/12/15更新</time>
-      <span class="update-detail">ウェディング＋２枚</span>
+      <time datetime="2026-12-24" class="update-date">2026/12/24更新</time>
+      <span class="update-detail">パステルキュート＋４枚</span>
     </div>
   </header>
 
   <!-- アルバム（テーマ）一覧 -->
   <main class="gallery-portal-container">
+    <GalleryFeaturedCard themeId={latestThemeId} imageId={latestImageId} client:load />
+
     <div class="theme-grid">
       {GALLERY_THEMES.map(theme => (
         <a href={`/gallery/${theme.id}`} class="theme-card" title={`${theme.title}の画像を見る`}>
@@ -72,33 +79,10 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
 <style>
   .gallery-portal-container {
     max-width: 1200px;
-    margin: 40px auto 80px;
+    margin: 0 auto 80px;
     padding: 0 20px;
   }
 
-  /* ヒーローヘッダー */
-  .gallery-hero {
-    text-align: center;
-    padding: 80px 20px 40px;
-    background: linear-gradient(135deg, #eef9e6 0%, #fff6e6 100%);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
-    margin-top: 64px; /* AppBarの高さの余白 */
-    border-bottom-left-radius: 40px;
-    border-bottom-right-radius: 40px;
-  }
-  .gallery-hero h1 {
-    font-size: 2.6rem;
-    color: #4a3e3d;
-    margin-bottom: 15px;
-    font-weight: 800;
-  }
-  .gallery-hero p {
-    font-size: 1.1rem;
-    color: #7a6e6b;
-    max-width: 700px;
-    margin: 0 auto;
-    line-height: 1.8;
-  }
   .gallery-update-info {
     display: inline-flex;
     flex-direction: column;
@@ -107,7 +91,7 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
     margin-top: 18px;
     padding: 10px 22px;
     background-color: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(140, 198, 63, 0.3);
+    border: 1px solid rgba(78, 172, 153, 0.3);
     border-radius: 16px;
     color: #4a3e3d;
     font-size: 0.95rem;
@@ -115,11 +99,37 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
   }
   .gallery-update-info .update-date {
     font-weight: 800;
-    color: #72a331;
+    color: var(--teal);
     font-size: 0.9rem;
   }
   .gallery-update-info .update-detail {
     font-weight: 700;
+  }
+
+  :global(.latest-image-section) {
+    max-width: 640px;
+    margin: 0 auto 40px;
+    padding: 20px;
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  :global(.latest-image-section h2) {
+    margin: 0 0 16px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #4a3e3d;
+  }
+  :global(.latest-image-section img) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(520px, 70vh);
+    margin: 0 auto;
+    border-radius: 16px;
   }
 
   /* テーマカードグリッド（375px以下の小型スマホでも横スクロールが出ないよう minmax を調整） */
@@ -215,11 +225,11 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
     justify-content: space-between;
     font-weight: 800;
     font-size: 0.95rem;
-    color: #8cc63f;
+    color: var(--teal);
     transition: color 0.2s;
   }
   .theme-card:hover .theme-card-action {
-    color: #72a331;
+    color: var(--teal);
   }
 
   .arrow-icon {
@@ -264,14 +274,6 @@ import { GALLERY_THEMES } from "../data/galleryThemes";
 
   /* レスポンシブ対応 */
   @media (max-width: 768px) {
-    .gallery-hero {
-      padding: 60px 16px 30px;
-      border-bottom-left-radius: 25px;
-      border-bottom-right-radius: 25px;
-    }
-    .gallery-hero h1 {
-      font-size: 2.1rem;
-    }
     .theme-grid {
       gap: 20px;
     }

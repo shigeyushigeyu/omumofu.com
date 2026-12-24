@@ -1,222 +1,484 @@
 ---
 // src/pages/cinema.astro
-import Layout from "~/layouts/Layout.astro";
+import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
+import "../styles/common.css";
+import { CinemaInteractive } from "../components/react/cinema/CinemaInteractive";
 
-// 動画リストの自動生成
-const totalVideos = 85;
-const videoFiles = Array.from({ length: totalVideos }, (_, i) => {
-  const number = (totalVideos - i).toString().padStart(3, '0');
-  return `${number}.mp4`;
-});
+// 動画IDリストの自動生成（新しい順: "053" -> "001"）
+const totalVideos = 53;
+const videoIds = Array.from({ length: totalVideos }, (_, i) =>
+  (totalVideos - i).toString().padStart(3, "0")
+);
+const latestVideoId = videoIds[0];
 ---
 
 <Layout
   title="おむつシネマ"
-  description="おむもふのおむつシネマです。ABDL（Adult Baby / Diaper Lover）愛好家やリトルの世界観を楽しめるショート動画ギャラリーで、かわいいおむつ姿や癒やしのムービーを一覧で視聴できます。"
+  description="おむもふのおむつシネマです。ABDL（Adult Baby / Diaper Lover）愛好家やリトルの世界観を楽しめるショート動画ギャラリーで、かわいいおむつ姿や癒やしのムービーへのいいね・コメントも楽しめます。"
+  dateModified="2026-12-24"
 >
   <AppBar title="おむつシネマ" />
 
-  <div class="cinema-page-container">
-    <header class="cinema-hero">
-      <h1>おむつシネマ 🎬</h1>
-      <p>
-        かわいいおむつ姿やリトルの世界観を集めたショート動画コーナー「おむつシネマ」だよ🍼<br />
-        気になる動画をタップすると大きく再生できるよ！
-      </p>
-    </header>
+  <!-- ヒーローヘッダー（おむつ画廊と統一） -->
+  <header class="cinema-hero">
+    <h1 class="room-title">おむつシネマ</h1>
+    <p>
+      ひとやすみに、短い動画を一本。<br />気になる作品をタップすると、大きく再生して感想も残せるよ。<br />
+      <small style="color: #984763; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">
+        ※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。
+      </small>
+    </p>
 
-    <div class="video-grid">
-      {videoFiles.map((videoFile) => {
-        const videoSrc = `/assets/videos/cinema/${videoFile}`;
-        return (
-          <div class="video-card" data-video-src={videoSrc}>
-            <video
-              data-src={videoSrc}
-              muted
-              loop
-              playsinline
-              controls={false}
-              class="video-player lazy-video"
-              preload="metadata"
-            ></video>
-          </div>
-        );
-      })}
+    <div class="stats-pills">
+      <span class="pill">🎬 全 {totalVideos} 本のショート動画</span>
+      <span class="pill pill-hint">♡ ログインなしでも「いいね」OK・ログインでコメントも書けるよ</span>
     </div>
-  </div>
+  </header>
 
-  <!-- ライトボックス用のHTML -->
-  <div id="lightbox" class="lightbox-overlay">
-    <div class="lightbox-content">
-      <span id="lightbox-close" class="lightbox-close">×</span>
-      <video id="lightbox-video" controls autoplay muted playsinline></video>
+  <!-- シネマ・メインコンテナ -->
+  <main class="cinema-portal-container">
+    <CinemaInteractive
+      videoIds={videoIds}
+      featuredVideoId={latestVideoId}
+      initialCount={24}
+      client:load
+    />
+
+    <!-- 画廊への相互案内フッターリンク -->
+    <div class="cinema-footer-actions">
+      <a href="/gallery" class="to-gallery-link">
+        <span>🖼️</span>
+        <span>おむつ画廊（テーマ別アルバム）も見てみる</span>
+        <span>→</span>
+      </a>
     </div>
-  </div>
-
-  <style>
-    .cinema-page-container {
-      margin-top: 64px;
-      padding: 2rem 1rem 4rem;
-      background-color: #fffaf0;
-      min-height: 100vh;
-    }
-
-    .cinema-hero {
-      max-width: 800px;
-      margin: 0 auto 2.5rem;
-      padding: 1.5rem 2rem;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2.5px dashed #ffc0cb;
-      border-radius: 20px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(240, 120, 180, 0.12);
-    }
-
-    .cinema-hero h1 {
-      margin: 0 0 0.5rem 0;
-      font-size: 2.2rem;
-      color: #d36ba6;
-    }
-
-    .cinema-hero p {
-      margin: 0;
-      font-size: 1rem;
-      color: #7d5b6b;
-    }
-
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .video-card {
-      background: #fffafc;
-      border: 2px solid #ffe0e6;
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-      transition: all 0.3s ease-in-out;
-      cursor: pointer;
-      aspect-ratio: 16 / 9;
-      position: relative;
-    }
-
-    .video-card:hover {
-      transform: scale(1.03) translateY(-4px);
-      box-shadow: 0 8px 20px rgba(240, 120, 180, 0.25);
-      border-color: #ffc0cb;
-    }
-
-    .video-player {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .lightbox-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 2000;
-      opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-    }
-
-    .lightbox-overlay.visible {
-      display: flex;
-      opacity: 1;
-    }
-
-    .lightbox-content {
-      position: relative;
-      width: 90%;
-      max-width: 900px;
-      max-height: 90vh;
-    }
-
-    #lightbox-close {
-      position: absolute;
-      top: -40px;
-      right: 0px;
-      font-size: 3rem;
-      color: white;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    #lightbox-video {
-      width: 100%;
-      max-height: 90vh;
-      border-radius: 12px;
-    }
-  </style>
-
-  <script>
-    const videoCards = document.querySelectorAll('.video-card');
-    const lazyVideos = document.querySelectorAll('video.lazy-video');
-    const lightbox = document.getElementById('lightbox')!;
-    const lightboxVideo = document.getElementById('lightbox-video') as HTMLVideoElement;
-    const lightboxClose = document.getElementById('lightbox-close')!;
-
-    // 画面内に入った動画のみ読み込み＆再生し、画面外に出たら一時停止してブラウザ負荷を大幅に軽減
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const video = entry.target as HTMLVideoElement;
-            if (entry.isIntersecting) {
-              if (!video.src && video.dataset.src) {
-                video.src = video.dataset.src;
-              }
-              video.play().catch(() => {});
-            } else {
-              video.pause();
-            }
-          });
-        },
-        { rootMargin: '150px 0px', threshold: 0.1 }
-      );
-
-      lazyVideos.forEach((v) => observer.observe(v));
-    } else {
-      lazyVideos.forEach((v) => {
-        const video = v as HTMLVideoElement;
-        if (video.dataset.src) video.src = video.dataset.src;
-      });
-    }
-
-    videoCards.forEach((card) => {
-      card.addEventListener('click', () => {
-        const src = (card as HTMLElement).dataset.videoSrc;
-        if (src) {
-          lightboxVideo.src = src;
-          lightbox.classList.add('visible');
-        }
-      });
-    });
-
-    function closeLightbox() {
-      lightbox.classList.remove('visible');
-      lightboxVideo.pause();
-      lightboxVideo.src = '';
-    }
-
-    lightboxClose.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (event) => {
-      if (event.target === lightbox) {
-        closeLightbox();
-      }
-    });
-  </script>
+  </main>
 </Layout>
+
+<style is:global>
+  .cinema-portal-container {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    padding: 0 20px;
+  }
+
+  .cinema-hero .stats-pills {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cinema-hero .stats-pills .pill {
+    background-color: white;
+    color: #6a5a55;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+  }
+  .cinema-hero .stats-pills .pill-hint {
+    background-color: #fff5f9;
+    color: var(--plum);
+    border-color: #f7d5e3;
+    font-size: 0.85rem;
+  }
+
+  /* 最新ムービー・ピックアップカード（画廊の .latest-image-section と統一） */
+  .latest-video-section {
+    max-width: 640px;
+    margin: 0 auto 44px;
+    padding: 20px;
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .latest-video-section h2 {
+    margin: 0 0 16px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #4a3e3d;
+  }
+
+  .featured-video-trigger {
+    display: block;
+    margin: 0 auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: zoom-in;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    max-width: 100%;
+  }
+  .featured-video-trigger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(136, 69, 99, 0.14);
+  }
+
+  .featured-video-frame {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    min-width: 240px;
+    min-height: 240px;
+    background-color: #f7f3f0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-video-player {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(520px, 70vh);
+    margin: 0 auto;
+    border-radius: 16px;
+    transition: opacity 0.35s ease;
+  }
+  .featured-video-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(20, 14, 18, 0.62);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    pointer-events: none;
+  }
+
+  .featured-actions-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .featured-like-btn,
+  .featured-comment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .featured-like-btn {
+    border: 1.5px solid #f3bfd2;
+    background: #fff8fb;
+    color: #7c5265;
+  }
+  .featured-like-btn:hover:not(:disabled) {
+    border-color: #e45586;
+    color: #d9346c;
+    background: #ffecf3;
+  }
+  .featured-like-btn.is-liked {
+    background: #ffe2ee;
+    border-color: #e45586;
+    color: #d9346c;
+  }
+  .featured-like-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .featured-comment-btn {
+    border: 1.5px solid var(--mint-line, #9cdacd);
+    background: #f5fcf9;
+    color: var(--teal, #276c64);
+  }
+  .featured-comment-btn:hover {
+    background: #e2f8f3;
+  }
+  .featured-badge {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+  }
+  .featured-like-btn.is-liked .featured-badge {
+    background: rgba(217, 52, 108, 0.14);
+  }
+  .featured-expand-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    color: var(--plum, #884563);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    background: #fff2f6;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .featured-expand-link:hover {
+    background: #ffe3ec;
+  }
+
+  @keyframes featuredHeartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  .featured-heart-pop {
+    animation: featuredHeartPop 0.28s ease-out;
+  }
+
+  /* 一覧セクション見出し */
+  .cinema-list-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0 4px;
+  }
+  .cinema-list-heading h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #4a3e3d;
+    text-align: left;
+  }
+  .cinema-count-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #7a6e6b;
+  }
+
+  /* 動画カードグリッド（縦長・横長どちらの動画も見やすい4:3比率＆CLS防止） */
+  .cinema-masonry {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (min-width: 520px) {
+    .cinema-masonry {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+  @media (min-width: 900px) {
+    .cinema-masonry {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  /* シネマカードアイテム（画廊の .gallery-item とトーン統一） */
+  .cinema-item {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: #f7f3f0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .cinema-item:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+  }
+
+  .cinema-card-video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.5s ease;
+  }
+  .cinema-item:hover .cinema-card-video {
+    transform: scale(1.03);
+  }
+
+  .cinema-play-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(20, 14, 18, 0.52);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .cinema-item:hover .cinema-play-badge {
+    background: rgba(216, 88, 135, 0.88);
+    transform: scale(1.08);
+  }
+
+  /* カード下部の常時表示バー（画廊と共通） */
+  .cinema-item .gallery-card-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(
+      to top,
+      rgba(20, 14, 18, 0.78) 0%,
+      rgba(20, 14, 18, 0.36) 65%,
+      rgba(20, 14, 18, 0) 100%
+    );
+    color: white;
+    padding: 24px 12px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cinema-item .gallery-card-no {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    padding-left: 4px;
+  }
+  .cinema-item .gallery-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cinema-item .gallery-card-like-btn,
+  .cinema-item .gallery-card-comment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(25, 18, 22, 0.55);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .cinema-item .gallery-card-like-btn:hover:not(:disabled),
+  .cinema-item .gallery-card-comment-btn:hover {
+    background: rgba(40, 26, 34, 0.78);
+    transform: scale(1.04);
+  }
+  .cinema-item .gallery-card-like-btn.is-liked {
+    background: rgba(228, 72, 126, 0.9);
+    border-color: rgba(255, 214, 229, 0.7);
+    color: #ffffff;
+  }
+  .cinema-item .gallery-card-like-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  @keyframes cardHeartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  .card-heart-pop {
+    animation: cardHeartPop 0.28s ease-out;
+  }
+
+  /* スケルトンシマーローダー（画廊と共通） */
+  .skeleton-shimmer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f2ece9 25%, #e8deda 50%, #f2ece9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite linear;
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* もっと見るボタン（画廊と共通） */
+  .load-more-container {
+    text-align: center;
+    margin: 50px 0 60px;
+  }
+  .load-more-btn {
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #6a5a55;
+    font-weight: bold;
+    font-size: 1rem;
+    padding: 15px 44px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+  }
+  .load-more-btn:hover {
+    background-color: #fcfcfc;
+    border-color: var(--teal);
+    color: var(--teal);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  }
+
+  /* フッターリンク（画廊と共通） */
+  .cinema-footer-actions {
+    text-align: center;
+    margin: 60px 0 80px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.06);
+    padding-top: 40px;
+  }
+  .to-gallery-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1rem;
+    background-color: white;
+    padding: 12px 30px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(78, 172, 153, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: all 0.25s ease;
+  }
+  .to-gallery-link:hover {
+    background-color: var(--teal);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(78, 172, 153, 0.2);
+  }
+</style>

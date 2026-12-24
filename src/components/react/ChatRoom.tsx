@@ -136,7 +136,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
     return (
       <div className="profile-card" style={{ textAlign: 'center' }}>
         <LogIn size={48} color="#ffc0cb" style={{ margin: '0 auto 1rem' }} />
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: '#333' }}>
+        <h2 className="room-title">
           ログインが必要です
         </h2>
         <p style={{ color: '#888', marginBottom: '1.5rem' }}>
@@ -369,8 +369,8 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
                     borderRadius: '18px',
                     borderBottomRightRadius: isMe ? '4px' : '18px',
                     borderBottomLeftRadius: isMe ? '18px' : '4px',
-                    backgroundColor: isMe ? '#eef9e6' : '#fffafc',
-                    border: isMe ? '2px solid #b5f57c' : '2px solid #ffe0e6',
+                    backgroundColor: isMe ? 'var(--mint)' : '#fffafc',
+                    border: isMe ? '2px solid var(--mint-line)' : '2px solid #ffe0e6',
                     color: '#555',
                     boxShadow: '0 2px 6px rgba(0, 0, 0, 0.03)',
                   }}

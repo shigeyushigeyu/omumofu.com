@@ -80,23 +80,20 @@ export const EventList: React.FC<EventListProps> = ({ initialEvents }) => {
   }, [hasSSRData]);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <nav aria-label="パンくずリスト" className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+    <div className="max-w-4xl mx-auto px-4">
+      <nav aria-label="パンくずリスト" className="breadcrumb-nav">
         <a href="/" className="text-pink-600 font-bold hover:underline">おむもふ</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">おむつイベント</span>
       </nav>
 
       {/* Header Section */}
-      <div className="bg-white rounded-3xl shadow-sm border border-pink-100 p-6 md:p-10 mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-800 flex items-center mb-4" style={{ textAlign: 'left', textShadow: 'none' }}>
-          <Calendar className="mr-3 text-pink-500 w-8 h-8 flex-shrink-0" />
-          おむつイベント一覧
-        </h1>
+      <div className="mb-8">
+        <h1 className="room-title">おむつイベント</h1>
         <div className="text-gray-700 leading-relaxed space-y-2 mb-6">
-          <p style={{ textAlign: 'left', margin: 0 }}>
-            ABDL（Adult Baby / Diaper Lover）愛好家やリトル向けのオフ会・交流イベントの開催情報を確認できるよ。<br/>
-            気になるおむつイベントをチェックしたり、新しいイベントを企画してみようね🎪
+          <p>
+            ABDLやリトルの交流会、オフ会のお知らせ。<br />
+            主催する方は、ここから告知できます。
           </p>
         </div>
 
@@ -130,7 +127,7 @@ export const EventList: React.FC<EventListProps> = ({ initialEvents }) => {
       ) : error ? (
         <div className="text-center text-red-500 p-8 bg-red-50 rounded-xl max-w-4xl mx-auto mt-8">{error}</div>
       ) : events.length === 0 ? (
-        <div className="text-center p-16 bg-white rounded-3xl shadow-sm border border-gray-100">
+        <div className="text-center p-6 md:p-16 bg-white rounded-3xl shadow-sm border border-gray-100">
           <Calendar className="mx-auto text-gray-300 w-16 h-16 mb-4" />
           <p className="text-gray-600 font-medium text-lg mb-2">まだイベントが投稿されていません。</p>
           <p className="text-gray-500 mb-6">最初のイベントを投稿してみよう！</p>

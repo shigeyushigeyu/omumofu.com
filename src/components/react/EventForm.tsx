@@ -207,10 +207,11 @@ export const EventForm: React.FC<EventFormProps> = ({ eventId }) => {
 
   if (!currentUser) {
     return (
-      <div className="max-w-3xl mx-auto p-8 bg-white rounded-2xl shadow-sm border border-pink-100 text-center">
+      <div className="profile-card max-w-3xl mx-auto text-center">
         <LogIn className="w-12 h-12 text-pink-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-800 mb-2">ログインが必要です</h2>
-        <p className="text-gray-500">イベントを企画するにはログインしてください。</p>
+        <h2 className="room-title">ログインが必要です</h2>
+        <p className="mb-6">ログインするとイベントを企画できます。</p>
+        <a className="save-btn" href="/login" rel="nofollow">ログインページへ</a>
       </div>
     );
   }
@@ -233,9 +234,8 @@ export const EventForm: React.FC<EventFormProps> = ({ eventId }) => {
   return (
     <div className="profile-card max-w-3xl mx-auto">
       <div className="user-header">
-        <h2 className="text-2xl font-bold text-gray-800 flex items-center justify-center">
-          <Calendar className="mr-3 text-pink-500 w-6 h-6" />
-          新しいイベント・オフ会を企画する
+        <h2 className="room-title">
+          {eventId ? 'イベントの編集' : 'イベントの作成'}
         </h2>
       </div>
 

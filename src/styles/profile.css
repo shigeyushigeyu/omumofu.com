@@ -3,12 +3,13 @@
   margin: 76px auto 40px;
   padding: 12px;
 }
+.profile-card > p, .user-header p { text-wrap: balance; }
 .profile-card {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 20px;
   padding: 24px 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  border: 1px solid #eee;
+  box-shadow: var(--soft-shadow);
+  border: 1px solid var(--blush);
 }
 @media screen and (min-width: 600px) {
   .profile-page-container {
@@ -26,13 +27,8 @@
   margin-bottom: 40px;
 }
 
-h1 {
-  font-size: 2rem;
-  color: #333;
-  margin-bottom: 5px;
-}
 .email-text {
-  color: #888;
+  color: #785c6d;
   font-size: 0.9rem;
 }
 
@@ -82,7 +78,7 @@ h1 {
 .avatar-hint {
   margin-top: 10px;
   font-size: 0.9rem;
-  color: #d36ba6;
+  color: var(--rose);
   font-weight: bold;
 }
 
@@ -94,20 +90,21 @@ h1 {
 }
 .card {
   background: #ffffff;
-  border: 2px dashed #ffc0cb; /* 手縫い風点線 */
+  border: 1px solid var(--blush);
   border-radius: 16px;
-  padding: 24px;
+  padding: clamp(12px, 3vw, 24px);
   box-shadow: 0 4px 10px rgba(180, 120, 140, 0.05);
 }
 .section-label {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1.12rem;
   font-weight: bold;
-  color: #d36ba6;
+  text-align: left;
+  color: var(--rose);
   margin-bottom: 12px;
 }
 .section-desc {
-  color: #888;
+  color: #785c6d;
   font-size: 0.9rem;
   margin-top: -8px;
   margin-bottom: 20px;
@@ -127,8 +124,8 @@ input[type="text"], input[type="datetime-local"], input[type="number"], textarea
   transition: border-color 0.2s;
 }
 input[type="text"]:focus, input[type="datetime-local"]:focus, input[type="number"]:focus, textarea:focus {
-  border-color: #b5f57c;
-  background-color: #fafffa;
+  border-color: var(--mint-line);
+  background-color: #f4fffb;
 }
 
 /* カテゴリ別グループ */
@@ -180,15 +177,15 @@ input[type="text"]:focus, input[type="datetime-local"]:focus, input[type="number
 .option-card input[type="radio"],
 .option-card input[type="checkbox"] {
   margin-top: 4px;
-  accent-color: #8cc63f; /* かわいいミントグリーン */
+  accent-color: var(--teal); /* かわいいミントグリーン */
   cursor: pointer;
 }
 
 /* 選択されたカードのボーダー強調 */
 .option-card:has(input:checked) {
-  border-color: #8cc63f;
-  background-color: #fafffa;
-  box-shadow: 0 4px 12px rgba(140, 198, 63, 0.2);
+  border-color: var(--teal);
+  background-color: #f4fffb;
+  box-shadow: 0 4px 12px rgba(78, 172, 153, 0.2);
 }
 
 .option-content {
@@ -203,7 +200,7 @@ input[type="text"]:focus, input[type="datetime-local"]:focus, input[type="number
 }
 .option-desc {
   font-size: 0.8rem;
-  color: #888;
+  color: #785c6d;
   line-height: 1.4;
 }
 
@@ -215,33 +212,9 @@ input[type="text"]:focus, input[type="datetime-local"]:focus, input[type="number
   margin-top: 30px;
   flex-wrap: wrap;
 }
-.save-btn {
-  background-color: #eef9e6; /* パステルグリーン */
-  color: #8cc63f;
-  border: 2px dashed #b5f57c;
-  border-radius: 9999px; /* 完全に楕円形 */
-  padding: 12px 30px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  font-family: 'HachiMaruPop', sans-serif;
-}
-.save-btn:hover {
-  background-color: #e2f5d3;
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 6px 15px rgba(180, 245, 124, 0.4);
-}
-.save-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
 .logout-btn {
   background-color: #fffafc;
-  color: #d36ba6;
+  color: var(--rose);
   border: 2px dashed #ffc0cb;
   border-radius: 9999px;
   padding: 12px 30px;
@@ -249,7 +222,7 @@ input[type="text"]:focus, input[type="datetime-local"]:focus, input[type="number
   font-weight: bold;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  font-family: 'HachiMaruPop', sans-serif;
+  font-family: var(--hand);
 }
 .logout-btn:hover {
   background-color: #ffe0e6;

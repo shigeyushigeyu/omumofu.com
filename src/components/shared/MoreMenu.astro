@@ -2,30 +2,41 @@
 // src/components/shared/MoreMenu.astro
 import menuBackground from '~/assets/images/moremenu.webp';
 
-const menuItems = [
-  { icon: "🏠", label: "ホーム", url: "/" },
+interface MenuItem {
+  icon: string;
+  label: string;
+  url: string;
+  nofollow?: boolean;
+  requiresLoginNote?: boolean;
+}
+
+const communityItems: MenuItem[] = [
+  { icon: "📝", label: "おむつ掲示板", url: "/messageboard" },
+  { icon: "🍼", label: "おともだちさがし", url: "/users", nofollow: true },
+  { icon: "🎀", label: "おむつタイムライン", url: "/timeline", nofollow: true },
+  { icon: "🎪", label: "おむつイベント", url: "/events" },
+  { icon: "💬", label: "おともだちチャット", url: "/chat", nofollow: true, requiresLoginNote: true },
+];
+
+const contentItems: MenuItem[] = [
   { icon: "🧷", label: "ABDLとは", url: "/aboutabdl" },
   { icon: "🧸", label: "リトルについて", url: "/aboutlittle" },
-  { icon: "📝", label: "おむつ掲示板", url: "/messageboard" },
-  { icon: "🎪", label: "おむつイベント", url: "/events" },
   { icon: "🖼️", label: "おむつ画廊", url: "/gallery" },
   { icon: "🎬", label: "おむつシネマ", url: "/cinema" },
   { icon: "📖", label: "おむつ文庫", url: "/literature" },
-  { icon: "🎀", label: "おむつタイムライン", url: "/timeline", nofollow: true },
-  { icon: "🍼", label: "おともだち検索", url: "/users", nofollow: true },
-  { icon: "💬", label: "おともだちチャット", url: "/chat", nofollow: true },
 ];
 ---
 
 <div class="menu-container" id="moreMenu">
   <button
-    class="menu-button"
+    type="button"
+    class="more-menu-button"
     id="menuButton"
     aria-label="メニューを開く"
     aria-expanded="false"
     aria-controls="menuList"
   >
-    ⋮
+    <span aria-hidden="true" class="more-menu-bars">☰</span>
   </button>
 
   <nav
@@ -34,16 +45,61 @@ const menuItems = [
     aria-label="メインナビゲーション"
     style={`--menu-bg: url(${menuBackground.src})`}
   >
-    <ul class="menu-ul">
-      {menuItems.map((item) => (
-        <li class="menu-item">
-          <a href={item.url} rel={item.nofollow ? "nofollow" : undefined} data-astro-reload>
-            <span class="menu-icon" aria-hidden="true">{item.icon}</span>
-            <span class="menu-label">{item.label}</span>
+    <div class="menu-home-row">
+      <a href="/" class="menu-link" data-astro-reload>
+        <span class="menu-icon" aria-hidden="true">🏠</span>
+        <span class="menu-label">ホーム</span>
+      </a>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-group-heading" id="menu-group-community">交流</div>
+      <ul class="menu-ul" aria-labelledby="menu-group-community">
+        {communityItems.map((item) => (
+          <li class="menu-item">
+            <a href={item.url} rel={item.nofollow ? "nofollow" : undefined} class="menu-link" data-astro-reload>
+              <span class="menu-icon" aria-hidden="true">{item.icon}</span>
+              <span class="menu-label">{item.label}</span>
+              {item.requiresLoginNote && (
+                <span class="menu-auth-note" data-menu-guest-only>要ログイン</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-group-heading" id="menu-group-content">入門・作品</div>
+      <ul class="menu-ul" aria-labelledby="menu-group-content">
+        {contentItems.map((item) => (
+          <li class="menu-item">
+            <a href={item.url} rel={item.nofollow ? "nofollow" : undefined} class="menu-link" data-astro-reload>
+              <span class="menu-icon" aria-hidden="true">{item.icon}</span>
+              <span class="menu-label">{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-group-heading" id="menu-group-account">アカウント</div>
+      <ul class="menu-ul" aria-labelledby="menu-group-account">
+        <li class="menu-item" data-menu-guest-only>
+          <a href="/login" rel="nofollow" class="menu-link" data-astro-reload>
+            <span class="menu-icon" aria-hidden="true">🔑</span>
+            <span class="menu-label">ログイン</span>
           </a>
         </li>
-      ))}
-    </ul>
+        <li class="menu-item" data-menu-user-only hidden>
+          <a href="/mypage" rel="nofollow" class="menu-link" data-astro-reload>
+            <span class="menu-icon" aria-hidden="true">🧸</span>
+            <span class="menu-label">マイページ</span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </nav>
 </div>
 
@@ -55,29 +111,41 @@ const menuItems = [
     align-items: center;
   }
 
-  .menu-button {
-    width: 38px;
-    height: 38px;
+  .more-menu-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 50%;
-    font-size: 22px;
+    font-size: 1.2rem;
     font-weight: bold;
     cursor: pointer;
-    background: #fffafc;
-    border: 1.5px dashed #ffc0cb;
+    background: transparent;
+    border: none;
     line-height: 1;
     user-select: none;
-    color: #a05585;
+    color: #7c2656;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     padding: 0;
+    box-sizing: border-box;
   }
 
-  .menu-button:hover {
-    background: #ffe0e6;
-    border-color: #f78fb3;
-    transform: scale(1.05);
+  .more-menu-button:hover {
+    background: #ffe4ee;
+    border-color: #c75b8c;
+  }
+
+  .more-menu-button:focus-visible {
+    outline: 3px solid #9e2a6b;
+    outline-offset: 2px;
+  }
+
+  .more-menu-bars {
+    display: block;
+    line-height: 1;
   }
 
   .menu-dropdown {
@@ -85,79 +153,104 @@ const menuItems = [
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-    border: 2px solid #ffc0cb;
+    border: 1px solid var(--stitch);
     border-radius: 16px;
-    box-shadow: 0 10px 28px rgba(160, 85, 133, 0.22);
+    box-shadow: var(--soft-shadow);
     z-index: 9998;
-    min-width: 250px;
+    min-width: 268px;
     max-width: calc(100vw - 24px);
-    max-height: calc(100vh - 84px);
+    max-height: calc(100vh - 80px);
     overflow-y: auto;
-    font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', sans-serif;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
     background-color: #ffffff;
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
-    backdrop-filter: blur(6px);
+    padding: 8px;
+    box-sizing: border-box;
   }
 
   .menu-dropdown.show {
     display: block;
     /* 開いた時だけ背景画像をロードして初期表示の帯域を節約 */
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 250, 252, 0.88)),
+      linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 250, 252, 0.94)),
       var(--menu-bg);
-    animation: menuFadeIn 0.18s ease-out;
+    animation: menuFadeIn 0.16s ease-out;
   }
 
   @keyframes menuFadeIn {
     from {
       opacity: 0;
-      transform: translateY(-6px) scale(0.98);
+      transform: translateY(-4px);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
+  }
+
+  .menu-home-row {
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(232, 155, 184, 0.45);
+  }
+
+  .menu-section {
+    padding-top: 6px;
+  }
+
+  .menu-section + .menu-section {
+    margin-top: 6px;
+    border-top: 1px solid rgba(232, 155, 184, 0.45);
+  }
+
+  .menu-group-heading {
+    padding: 4px 12px 2px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--plum);
+    font-family: var(--hand);
+    letter-spacing: 0.04em;
   }
 
   .menu-ul {
     list-style: none;
     margin: 0;
-    padding: 6px;
+    padding: 0;
   }
 
   .menu-item {
-    border-bottom: 1px dashed rgba(255, 192, 203, 0.55);
+    margin: 0;
   }
 
-  .menu-item:last-child {
-    border-bottom: none;
-  }
-
-  .menu-item a {
+  .menu-link {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
+    min-height: 44px;
+    padding: 8px 12px;
     border-radius: 10px;
     cursor: pointer;
     position: relative;
     z-index: 1;
-    color: #4a2c3d;
+    color: #3d2231;
     font-weight: 700;
     font-size: 0.95rem;
     text-decoration: none;
-    text-shadow:
-      0 1px 2px rgba(255, 255, 255, 0.95),
-      0 0 6px rgba(255, 255, 255, 0.9);
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease;
   }
 
-  .menu-item a:hover {
-    background-color: rgba(255, 222, 242, 0.78);
-    color: #d36ba6;
-    transform: translateX(2px);
+  .menu-link:hover {
+    background-color: rgba(255, 224, 236, 0.85);
+    color: #7c2656;
+  }
+
+  .menu-link:focus-visible {
+    outline: 3px solid #9e2a6b;
+    outline-offset: -2px;
+    background-color: rgba(255, 224, 236, 0.85);
   }
 
   .menu-icon {
@@ -169,25 +262,58 @@ const menuItems = [
 
   .menu-label {
     white-space: nowrap;
+    flex: 1 1 auto;
+  }
+
+  .menu-auth-note {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #7c2656;
+    background: #fff2f6;
+    border: 1px solid #eba4be;
+    border-radius: 9999px;
+    padding: 2px 8px;
+    white-space: nowrap;
   }
 </style>
 
 <script>
-  const btn = document.getElementById("menuButton");
+  const btn = document.getElementById("menuButton") as HTMLButtonElement | null;
   const list = document.getElementById("menuList");
   const menuContainer = document.getElementById("moreMenu");
 
   if (btn && list && menuContainer) {
+    const setMenuOpen = (open: boolean, returnFocus = false) => {
+      list.classList.toggle("show", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+      if (!open && returnFocus) {
+        btn.focus();
+      }
+    };
+
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const isShown = list.classList.toggle("show");
-      btn.setAttribute("aria-expanded", isShown ? "true" : "false");
+      const willOpen = !list.classList.contains("show");
+      setMenuOpen(willOpen);
     });
 
     document.addEventListener("click", (e) => {
-      if (!menuContainer.contains(e.target as Node)) {
-        list.classList.remove("show");
-        btn.setAttribute("aria-expanded", "false");
+      if (list.classList.contains("show") && !menuContainer.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && list.classList.contains("show")) {
+        e.preventDefault();
+        setMenuOpen(false, true);
+      }
+    });
+
+    document.addEventListener("focusin", (e) => {
+      if (list.classList.contains("show") && !menuContainer.contains(e.target as Node)) {
+        setMenuOpen(false);
       }
     });
   }

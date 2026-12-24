@@ -43,7 +43,7 @@ const eventCollectionSchema = ssrEvents.length > 0 ? {
 >
   <AppBar title="おむつイベント" />
   
-  <main class="min-h-screen pt-14 pb-20" style="max-width: none; background: transparent; border: none; box-shadow: none; padding-left: 0; padding-right: 0; margin: 0;">
+  <main class="event-page">
     <EventList initialEvents={ssrEvents} client:load />
   </main>
 </Layout>

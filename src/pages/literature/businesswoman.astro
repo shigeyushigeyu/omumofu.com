@@ -2,6 +2,7 @@
 // src/pages/literature/businesswoman.astro
 import Layout from "../../layouts/Layout.astro";
 import AppBar from "../../components/shared/AppBar.astro";
+import { LiteratureStoryReactions } from "../../components/react/literature/LiteratureStoryReactions";
 
 const story = [
   {
@@ -243,7 +244,7 @@ const articleStructuredData = {
 
   <AppBar title="おむつ文庫" />  
     
-    <div class="story-page-wrapper" id="story-page-wrapper">
+    <div class="story-page-wrapper" id="story-page-wrapper" role="main">
       <nav class="story-breadcrumb" aria-label="パンくずリスト">
         <a href="/">おむもふ</a>
         <span aria-hidden="true">›</span>
@@ -338,6 +339,22 @@ const articleStructuredData = {
           </div>
         </footer>
       </article>
+
+      <!-- いいね・感想コメント（おむつ文庫ポータルと連動） -->
+      <LiteratureStoryReactions
+        storyId="businesswoman"
+        storyTitle="おむつ後輩さんの物語"
+        storyUrl="/literature/businesswoman"
+        client:load
+      />
+
+      <!-- 文庫一覧へ戻るフッターアクション（おむつ画廊と統一） -->
+      <div class="story-footer-actions">
+        <a href="/literature" class="back-to-literature-link">
+          <span>←</span>
+          <span>おむつ文庫の一覧（書棚リスト）に戻る</span>
+        </a>
+      </div>
     </div>
 
     <!-- リーダーインタラクションJS -->
@@ -472,7 +489,7 @@ const articleStructuredData = {
         font-family: 'M PLUS Rounded 1c', sans-serif;
       }
       .story-breadcrumb a {
-        color: #6da828;
+        color: var(--rose);
         text-decoration: none;
         font-weight: 700;
       }
@@ -531,12 +548,12 @@ const articleStructuredData = {
         font-family: inherit;
       }
       .toolbar-btn:hover {
-        border-color: #8cc63f;
-        color: #8cc63f;
+        border-color: var(--rose);
+        color: var(--rose);
       }
       .toolbar-btn.active {
-        background-color: #8cc63f;
-        border-color: #8cc63f;
+        background-color: var(--rose);
+        border-color: var(--rose);
         color: white;
       }
 
@@ -544,7 +561,7 @@ const articleStructuredData = {
       .theme-btn.sepia { background: #FAF6ED; color: #3c3028; border-color: #e5dac9; }
       .theme-btn.dark { background: #1e1b18; color: #d2c8c0; border-color: #3b3531; }
       .theme-btn.active {
-        box-shadow: 0 0 0 2px #8cc63f;
+        box-shadow: 0 0 0 2px var(--rose);
       }
 
       .toc-container {
@@ -568,7 +585,7 @@ const articleStructuredData = {
         transition: border-color 0.2s;
       }
       .toc-dropdown:focus {
-        border-color: #8cc63f;
+        border-color: var(--rose);
       }
 
       .book-paper {
@@ -625,7 +642,7 @@ const articleStructuredData = {
         color: #4a3c31;
         margin: 0 0 25px;
         font-weight: 700;
-        border-left: 5px solid #8cc63f;
+        border-left: 5px solid var(--rose);
         padding: 0 0 0 15px;
         border-radius: 0;
         box-shadow: none;
@@ -703,9 +720,9 @@ const articleStructuredData = {
         border: 1px solid rgba(220, 210, 200, 0.3);
       }
       .tag-badge:hover {
-        background-color: #8cc63f;
+        background-color: var(--rose);
         color: white;
-        border-color: #8cc63f;
+        border-color: var(--rose);
       }
 
       .book-paper.writing-vertical {
@@ -753,7 +770,7 @@ const articleStructuredData = {
       }
       .book-paper.writing-vertical .chapter-title {
         border-left: none;
-        border-top: 5px solid #8cc63f;
+        border-top: 5px solid var(--rose);
         padding-left: 0;
         padding-top: 15px;
         margin-bottom: 0;
@@ -837,6 +854,33 @@ const articleStructuredData = {
           border-radius: 15px;
           justify-content: center;
         }
+      }
+
+      .story-footer-actions {
+        text-align: center;
+        margin: 36px 0 20px;
+        font-family: 'M PLUS Rounded 1c', sans-serif;
+      }
+      .back-to-literature-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.98rem;
+        background-color: white;
+        padding: 12px 28px;
+        border-radius: 30px;
+        border: 1.5px solid rgba(78, 172, 153, 0.28);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        transition: all 0.25s ease;
+      }
+      .back-to-literature-link:hover {
+        background-color: var(--teal);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(78, 172, 153, 0.2);
       }
     </style>
 </Layout>

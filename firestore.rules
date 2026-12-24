@@ -99,6 +99,58 @@ rules_version = '2';
 //   - attendees/{userId}: { userId, createdAt }
 //   - likes/{userId}: { userId, createdAt }
 //   - comments/{commentId}: { eventId, authorId, content, createdAt, updatedAt }
+//
+// Collection: dailyPolls/{pollId}
+// Document ID: date/poll identifier string (e.g. '2026-12-23', 1..128 chars)
+// Read Access: Public (anonymous aggregated vote counts only; zero PII)
+// Fields:
+//   - optionACount: int (optional on first partial merge create, >= 0, +1 per 'A' vote)
+//   - optionBCount: int (optional on first partial merge create, >= 0, +1 per 'B' vote)
+//   - updatedAt: timestamp (required)
+//
+// Subcollection: dailyPolls/{pollId}/votes/{userId}
+// Read Access: Strictly voter owner only (isOwner(userId)) to preserve vote anonymity
+// Fields:
+//   - userId: string (required, immutable, matches userId & auth.uid)
+//   - choice: string (required, immutable, in ['A', 'B'])
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: galleryImages/{galleryImageId}
+// Document ID: `${themeId}_${imageId}` (3..128 chars)
+// Read Access: Public (aggregated like/comment counters; zero PII)
+// Fields:
+//   - themeId: string (required, immutable, 1..64 chars, ^[A-Za-z0-9]+$)
+//   - imageId: string (required, immutable, 1..32 chars, ^[A-Za-z0-9]+$)
+//   - likeCount: int (required, >= 0, atomic +/-1 coupled with likes/{actorId})
+//   - commentCount: int (required, >= 0, atomic +/-1 coupled with comments/{commentId})
+//   - lastActorId: string (optional, 3..132 chars, actorId of current atomic like op)
+//   - lastCommentId: string (optional, 1..128 chars, commentId of current atomic comment op)
+//   - updatedAt: timestamp (required, must equal request.time)
+//
+// Subcollection: galleryImages/{galleryImageId}/likes/{actorId}
+// Document ID: `u_${uid}` for authenticated users OR `g_${sha256_hex_lower}` for guests
+// Read Access: `get` allowed ONLY for authenticated owner (`actorId == 'u_' + auth.uid`);
+//              `list` denied; guest docs (`g_*`) never readable so `secret` stays private.
+// Fields (Authenticated user `u_${uid}`):
+//   - actorType: string (required, immutable, == 'user')
+//   - userId: string (required, immutable, matches auth.uid)
+//   - liked: bool (required, true on create, strictly toggled on update)
+//   - updatedAt: timestamp (required, must equal request.time)
+// Fields (Guest `g_${sha256_hex_lower}`):
+//   - actorType: string (required, immutable, == 'guest')
+//   - secret: string (required, immutable, 32..128 chars, sha256 preimage of actorId)
+//   - stateProof: string (required, 37..135 chars, == (liked ? 'like:' : 'unlike:') + secret)
+//   - liked: bool (required, true on create, strictly toggled on update)
+//   - updatedAt: timestamp (required, must equal request.time)
+//
+// Subcollection: galleryImages/{galleryImageId}/comments/{commentId}
+// Read Access: Public; create/update/delete restricted to authenticated comment author
+// Fields:
+//   - galleryImageId: string (required, immutable, matches galleryImageId)
+//   - authorId: string (required, immutable, matches auth.uid)
+//   - content: string (required, 1..1000 chars)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create/update)
 // ===============================================================
 
 service cloud.firestore {
@@ -353,6 +405,285 @@ service cloud.firestore {
              data.isRead is bool &&
              data.isRead == false &&
              data.createdAt is timestamp;
+    }
+
+    function isValidDailyPoll(data) {
+      return data.keys().hasOnly(['optionACount', 'optionBCount', 'updatedAt']) &&
+             'updatedAt' in data &&
+             data.updatedAt is timestamp &&
+             (!('optionACount' in data) || (data.optionACount is int && data.optionACount >= 0)) &&
+             (!('optionBCount' in data) || (data.optionBCount is int && data.optionBCount >= 0)) &&
+             (('optionACount' in data) || ('optionBCount' in data));
+    }
+
+    function isValidDailyPollCreateCounts(data, choice) {
+      return (
+        choice == 'A' &&
+        'optionACount' in data &&
+        data.optionACount == 1 &&
+        data.get('optionBCount', 0) == 0
+      ) || (
+        choice == 'B' &&
+        'optionBCount' in data &&
+        data.optionBCount == 1 &&
+        data.get('optionACount', 0) == 0
+      );
+    }
+
+    function isValidDailyPollUpdateCounts(newData, oldData, choice) {
+      return (!('optionACount' in oldData) || ('optionACount' in newData)) &&
+             (!('optionBCount' in oldData) || ('optionBCount' in newData)) &&
+             (
+               (
+                 choice == 'A' &&
+                 'optionACount' in newData &&
+                 newData.optionACount == oldData.get('optionACount', 0) + 1 &&
+                 newData.get('optionBCount', 0) == oldData.get('optionBCount', 0)
+               ) ||
+               (
+                 choice == 'B' &&
+                 'optionBCount' in newData &&
+                 newData.optionBCount == oldData.get('optionBCount', 0) + 1 &&
+                 newData.get('optionACount', 0) == oldData.get('optionACount', 0)
+               )
+             );
+    }
+
+    function isValidDailyPollVote(data, userId) {
+      return data.keys().hasOnly(['userId', 'choice', 'createdAt']) &&
+             data.keys().hasAll(['userId', 'choice', 'createdAt']) &&
+             data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.choice is string &&
+             data.choice in ['A', 'B'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidGalleryImage(data, galleryImageId) {
+      return galleryImageId.size() >= 3 &&
+             galleryImageId.size() <= 128 &&
+             data.keys().hasOnly([
+               'themeId',
+               'imageId',
+               'likeCount',
+               'commentCount',
+               'lastActorId',
+               'lastCommentId',
+               'updatedAt'
+             ]) &&
+             data.keys().hasAll([
+               'themeId',
+               'imageId',
+               'likeCount',
+               'commentCount',
+               'updatedAt'
+             ]) &&
+             data.themeId is string &&
+             data.themeId.size() >= 1 &&
+             data.themeId.size() <= 64 &&
+             data.themeId.matches('^[A-Za-z0-9]+$') &&
+             data.imageId is string &&
+             data.imageId.size() >= 1 &&
+             data.imageId.size() <= 32 &&
+             data.imageId.matches('^[A-Za-z0-9]+$') &&
+             galleryImageId == data.themeId + '_' + data.imageId &&
+             data.likeCount is int &&
+             data.likeCount >= 0 &&
+             data.commentCount is int &&
+             data.commentCount >= 0 &&
+             (
+               !('lastActorId' in data) ||
+               (
+                 data.lastActorId is string &&
+                 data.lastActorId.size() >= 3 &&
+                 data.lastActorId.size() <= 132 &&
+                 data.lastActorId.matches('^[^/]+$')
+               )
+             ) &&
+             (
+               !('lastCommentId' in data) ||
+               (
+                 data.lastCommentId is string &&
+                 data.lastCommentId.size() >= 1 &&
+                 data.lastCommentId.size() <= 128 &&
+                 data.lastCommentId.matches('^[^/]+$')
+               )
+             ) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidGalleryImageLikeCreate(galleryImageId, data) {
+      let actorId = data.get('lastActorId', '_');
+      let likePath = /databases/$(database)/documents/galleryImages/$(galleryImageId)/likes/$(actorId);
+      return 'lastActorId' in data &&
+             data.likeCount == 1 &&
+             data.commentCount == 0 &&
+             !exists(likePath) &&
+             existsAfter(likePath) &&
+             getAfter(likePath).data.liked == true &&
+             getAfter(likePath).data.updatedAt == request.time;
+    }
+
+    function isValidGalleryImageCommentCreate(galleryImageId, data) {
+      let commentId = data.get('lastCommentId', '_');
+      let commentPath = /databases/$(database)/documents/galleryImages/$(galleryImageId)/comments/$(commentId);
+      return isAuthenticated() &&
+             'lastCommentId' in data &&
+             data.likeCount == 0 &&
+             data.commentCount == 1 &&
+             !exists(commentPath) &&
+             existsAfter(commentPath) &&
+             getAfter(commentPath).data.authorId == request.auth.uid;
+    }
+
+    function isValidGalleryImageLikeUpdate(galleryImageId, newData, oldData) {
+      let actorId = newData.get('lastActorId', '_');
+      let likePath = /databases/$(database)/documents/galleryImages/$(galleryImageId)/likes/$(actorId);
+      return 'lastActorId' in newData &&
+             newData.commentCount == oldData.commentCount &&
+             newData.get('lastCommentId', '') == oldData.get('lastCommentId', '') &&
+             (
+               (
+                 newData.likeCount == oldData.likeCount + 1 &&
+                 (!exists(likePath) || get(likePath).data.get('liked', false) == false) &&
+                 existsAfter(likePath) &&
+                 getAfter(likePath).data.liked == true &&
+                 getAfter(likePath).data.updatedAt == request.time
+               ) ||
+               (
+                 newData.likeCount == oldData.likeCount - 1 &&
+                 newData.likeCount >= 0 &&
+                 exists(likePath) &&
+                 get(likePath).data.get('liked', false) == true &&
+                 existsAfter(likePath) &&
+                 getAfter(likePath).data.liked == false &&
+                 getAfter(likePath).data.updatedAt == request.time
+               )
+             );
+    }
+
+    function isValidGalleryImageCommentUpdate(galleryImageId, newData, oldData) {
+      let commentId = newData.get('lastCommentId', '_');
+      let commentPath = /databases/$(database)/documents/galleryImages/$(galleryImageId)/comments/$(commentId);
+      return isAuthenticated() &&
+             'lastCommentId' in newData &&
+             newData.likeCount == oldData.likeCount &&
+             newData.get('lastActorId', '') == oldData.get('lastActorId', '') &&
+             (
+               (
+                 newData.commentCount == oldData.commentCount + 1 &&
+                 !exists(commentPath) &&
+                 existsAfter(commentPath) &&
+                 getAfter(commentPath).data.authorId == request.auth.uid
+               ) ||
+               (
+                 newData.commentCount == oldData.commentCount - 1 &&
+                 newData.commentCount >= 0 &&
+                 exists(commentPath) &&
+                 get(commentPath).data.get('authorId', '') == request.auth.uid &&
+                 !existsAfter(commentPath)
+               )
+             );
+    }
+
+    function isValidUserGalleryLike(data, actorId) {
+      return isAuthenticated() &&
+             actorId.size() >= 3 &&
+             actorId.size() <= 130 &&
+             actorId == 'u_' + request.auth.uid &&
+             data.keys().hasOnly(['actorType', 'userId', 'liked', 'updatedAt']) &&
+             data.keys().hasAll(['actorType', 'userId', 'liked', 'updatedAt']) &&
+             data.actorType == 'user' &&
+             data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.liked is bool &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidGuestGalleryLike(data, actorId) {
+      // Cryptographic stateProof binds `secret` to the target `liked` boolean so
+      // partial updates (omitting `secret`) cannot flip `liked` without knowing `secret`.
+      return actorId.matches('^g_[0-9a-f]{64}$') &&
+             data.keys().hasOnly(['actorType', 'secret', 'stateProof', 'liked', 'updatedAt']) &&
+             data.keys().hasAll(['actorType', 'secret', 'stateProof', 'liked', 'updatedAt']) &&
+             data.actorType == 'guest' &&
+             data.secret is string &&
+             data.secret.size() >= 32 &&
+             data.secret.size() <= 128 &&
+             actorId == 'g_' + hashing.sha256(data.secret.toUtf8()).toHexString().lower() &&
+             data.liked is bool &&
+             data.stateProof is string &&
+             data.stateProof.size() >= 37 &&
+             data.stateProof.size() <= 135 &&
+             data.stateProof == (data.liked ? 'like:' : 'unlike:') + data.secret &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidGalleryLike(data, actorId) {
+      return isValidUserGalleryLike(data, actorId) ||
+             isValidGuestGalleryLike(data, actorId);
+    }
+
+    function isGalleryLikeCoupledWithParent(galleryImageId, actorId, isCreate, likedAfter) {
+      let parentPath = /databases/$(database)/documents/galleryImages/$(galleryImageId);
+      return existsAfter(parentPath) &&
+             getAfter(parentPath).data.get('lastActorId', '') == actorId &&
+             getAfter(parentPath).data.updatedAt == request.time &&
+             (
+               isCreate
+                 ? (
+                     (!exists(parentPath) && getAfter(parentPath).data.likeCount == 1) ||
+                     (exists(parentPath) && getAfter(parentPath).data.likeCount == get(parentPath).data.likeCount + 1)
+                   )
+                 : (
+                     exists(parentPath) &&
+                     (
+                       (likedAfter == true && getAfter(parentPath).data.likeCount == get(parentPath).data.likeCount + 1) ||
+                       (likedAfter == false && getAfter(parentPath).data.likeCount == get(parentPath).data.likeCount - 1)
+                     )
+                   )
+             );
+    }
+
+    function isValidGalleryComment(data, galleryImageId, commentId) {
+      return galleryImageId.size() >= 3 &&
+             galleryImageId.size() <= 128 &&
+             commentId.size() >= 1 &&
+             commentId.size() <= 128 &&
+             data.keys().hasOnly(['galleryImageId', 'authorId', 'content', 'createdAt', 'updatedAt']) &&
+             data.keys().hasAll(['galleryImageId', 'authorId', 'content', 'createdAt', 'updatedAt']) &&
+             data.galleryImageId is string &&
+             data.galleryImageId == galleryImageId &&
+             data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isGalleryCommentCoupledWithParent(galleryImageId, commentId, isCreate) {
+      let parentPath = /databases/$(database)/documents/galleryImages/$(galleryImageId);
+      return existsAfter(parentPath) &&
+             getAfter(parentPath).data.get('lastCommentId', '') == commentId &&
+             getAfter(parentPath).data.updatedAt == request.time &&
+             (
+               isCreate
+                 ? (
+                     (!exists(parentPath) && getAfter(parentPath).data.commentCount == 1) ||
+                     (exists(parentPath) && getAfter(parentPath).data.commentCount == get(parentPath).data.commentCount + 1)
+                   )
+                 : (
+                     exists(parentPath) &&
+                     getAfter(parentPath).data.commentCount == get(parentPath).data.commentCount - 1
+                   )
+             );
     }
 
     // ===============================================================
@@ -633,7 +964,110 @@ service cloud.firestore {
       }
     }
 
-    // 6. Default Deny for all unmatched paths
+    // Daily Anonymous 2-Choice Polls & Votes
+    match /dailyPolls/{pollId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        pollId.size() >= 1 &&
+        pollId.size() <= 128 &&
+        isValidDailyPoll(request.resource.data) &&
+        !exists(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)) &&
+        existsAfter(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)) &&
+        isValidDailyPollCreateCounts(
+          request.resource.data,
+          getAfter(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)).data.get('choice', '')
+        );
+      allow update: if isAuthenticated() &&
+        pollId.size() >= 1 &&
+        pollId.size() <= 128 &&
+        isValidDailyPoll(request.resource.data) &&
+        !exists(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)) &&
+        existsAfter(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)) &&
+        isValidDailyPollUpdateCounts(
+          request.resource.data,
+          resource.data,
+          getAfter(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(request.auth.uid)).data.get('choice', '')
+        );
+      allow delete: if false;
+
+      match /votes/{userId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          pollId.size() >= 1 &&
+          pollId.size() <= 128 &&
+          !exists(/databases/$(database)/documents/dailyPolls/$(pollId)/votes/$(userId)) &&
+          isValidDailyPollVote(request.resource.data, userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // 6. Gallery Image Likes (Users & Anonymous Guests) & Comments
+    match /galleryImages/{galleryImageId} {
+      allow read: if true;
+      allow create: if isValidGalleryImage(request.resource.data, galleryImageId) && (
+        isValidGalleryImageLikeCreate(galleryImageId, request.resource.data) ||
+        isValidGalleryImageCommentCreate(galleryImageId, request.resource.data)
+      );
+      allow update: if isValidGalleryImage(request.resource.data, galleryImageId) &&
+        request.resource.data.themeId == resource.data.themeId &&
+        request.resource.data.imageId == resource.data.imageId &&
+        (
+          isValidGalleryImageLikeUpdate(galleryImageId, request.resource.data, resource.data) ||
+          isValidGalleryImageCommentUpdate(galleryImageId, request.resource.data, resource.data)
+        );
+      allow delete: if false;
+
+      match /likes/{actorId} {
+        allow get: if isAuthenticated() && actorId == 'u_' + request.auth.uid;
+        allow list: if false;
+        allow create: if galleryImageId.size() >= 3 &&
+          galleryImageId.size() <= 128 &&
+          isValidGalleryLike(request.resource.data, actorId) &&
+          request.resource.data.liked == true &&
+          isGalleryLikeCoupledWithParent(galleryImageId, actorId, true, true);
+        allow update: if galleryImageId.size() >= 3 &&
+          galleryImageId.size() <= 128 &&
+          isValidGalleryLike(request.resource.data, actorId) &&
+          'liked' in resource.data &&
+          request.resource.data.liked != resource.data.liked &&
+          (
+            (
+              isAuthenticated() &&
+              resource.data.get('actorType', '') == 'user' &&
+              request.resource.data.actorType == 'user' &&
+              resource.data.get('userId', '') == request.auth.uid &&
+              request.resource.data.get('userId', '') == resource.data.get('userId', '')
+            ) ||
+            (
+              resource.data.get('actorType', '') == 'guest' &&
+              request.resource.data.actorType == 'guest' &&
+              request.resource.data.get('secret', '') == resource.data.get('secret', '')
+            )
+          ) &&
+          isGalleryLikeCoupledWithParent(galleryImageId, actorId, false, request.resource.data.liked);
+        allow delete: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isAuthenticated() &&
+          isValidGalleryComment(request.resource.data, galleryImageId, commentId) &&
+          request.resource.data.createdAt == request.time &&
+          isGalleryCommentCoupledWithParent(galleryImageId, commentId, true);
+        allow update: if isAuthenticated() &&
+          exists(/databases/$(database)/documents/galleryImages/$(galleryImageId)) &&
+          resource.data.authorId == request.auth.uid &&
+          request.resource.data.authorId == resource.data.authorId &&
+          request.resource.data.galleryImageId == resource.data.galleryImageId &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          isValidGalleryComment(request.resource.data, galleryImageId, commentId);
+        allow delete: if isAuthenticated() &&
+          resource.data.authorId == request.auth.uid &&
+          isGalleryCommentCoupledWithParent(galleryImageId, commentId, false);
+      }
+    }
+
+    // 7. Default Deny for all unmatched paths
     match /{document=**} {
       allow read, write: if false;
     }

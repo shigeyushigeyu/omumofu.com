@@ -5,6 +5,7 @@ import type { Post } from '../../../types/schema';
 import { PostCard } from './PostCard';
 import { CreatePostModal } from './CreatePostModal';
 import { PostDetailModal } from './PostDetailModal';
+import { DailyPollCard } from './DailyPollCard';
 import { useAuth } from '../../../hooks/useAuth';
 import { PenSquare, Loader2 } from 'lucide-react';
 
@@ -53,29 +54,12 @@ export const Timeline: React.FC = () => {
 
   return (
     <div className="timeline-container">
-      <div className="timeline-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-        <h1 style={{ fontSize: '2rem', color: '#4a3e3d', margin: 0 }}>みんなの投稿 🎀</h1>
-        
+      <div className="timeline-header">
+        <h1 className="room-title">タイムライン</h1>
         {currentUser && (
-          <button 
+          <button
+            className="primary-action"
             onClick={() => setIsCreateModalOpen(true)}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px',
-              backgroundColor: '#ffc0cb',
-              color: 'white',
-              border: 'none',
-              padding: '10px 20px',
-              borderRadius: '9999px',
-              fontSize: '1.05rem',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              boxShadow: '0 4px 10px rgba(255, 192, 203, 0.4)',
-              transition: 'transform 0.2s'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-            onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
           >
             <PenSquare size={20} />
             投稿する
@@ -83,16 +67,17 @@ export const Timeline: React.FC = () => {
         )}
       </div>
 
-      <div style={{ textAlign: 'center', marginBottom: '40px', padding: '0 20px' }}>
-        <p style={{ fontSize: '1.1rem', color: '#7a6e6b', lineHeight: 1.8, marginBottom: '15px' }}>
-          おむもふタイムラインへようこそ！<br />
-          ここはかわいいリトルのお写真やイラストを投稿できるよ。<br />
-          みんなでいいねしたり、返信しようね。
+      <div style={{ textAlign: 'center', marginBottom: '40px', padding: '0 4px' }}>
+        <p style={{ fontSize: '1rem', color: 'var(--ink)', lineHeight: 1.8, marginBottom: '15px' }}>
+          みんなの写真とイラストが並ぶ場所。<br />
+          気になる一枚に、いいねやコメントをどうぞ。
         </p>
-        <small style={{ color: '#e57373', fontSize: '0.9rem', fontWeight: 'bold' }}>
+        <small style={{ color: '#984763', fontSize: '0.9rem', fontWeight: 'bold' }}>
           ※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。
         </small>
       </div>
+
+      <DailyPollCard currentUser={currentUser} />
 
       {!currentUser && (
         <div style={{ backgroundColor: '#fffafc', padding: '15px 20px', borderRadius: '12px', marginBottom: '20px', border: '1px solid #ffe0e6', color: '#a05585', textAlign: 'center' }}>
@@ -107,7 +92,7 @@ export const Timeline: React.FC = () => {
       ) : (
         <div className="posts-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))',
           gap: '20px'
         }}>
           {posts.map(post => (

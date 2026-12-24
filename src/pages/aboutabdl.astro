@@ -13,13 +13,48 @@ import Restroom from '../assets/images/aboutabdl/restroom.webp';
 const pageTitle = "ABDLとは？意味や大人用おむつ・リトルの世界をやさしく解説";
 const pageDescription = "ABDL（Adult Baby / Diaper Lover）の意味とは？大人用おむつ愛好家（DL）や大人の赤ちゃん（AB）・リトル＆ケアギバーの違い、よく使うおむつ・ベビーアイテム、安心できる楽しみ方を初心者向けにやさしく解説します。";
 
+const faqs = [
+  {
+    question: "ABDLは何の略ですか？",
+    answer: "Adult Baby（アダルトベイビー）のABと、Diaper Lover（ダイパーラバー）のDLを合わせた略称です。「エービーディーエル」と読みます。",
+  },
+  {
+    question: "ABとDLはどう違いますか？",
+    answer: "ABは大人が赤ちゃんのように過ごすこと、DLはおむつそのものを好むことに関わる言葉です。どちらか一方を楽しむ人も、両方を楽しむ人もいます。",
+  },
+  {
+    question: "おむつが好きなだけでもABDLですか？",
+    answer: "はい。おむつの肌触りやデザインが好きな人も、ABDLのうちDLに当てはまります。自分をどう呼ぶかは自由です。",
+  },
+  {
+    question: "ABDLとリトルはどう違いますか？",
+    answer: "おむもふでは、子どものような気持ちで過ごす大人を「リトル」と呼んでいます。ABDLと重なることもありますが、おむつに関心のないリトルもいます。",
+  },
+  {
+    question: "ABDLは性的な趣味ですか？",
+    answer: "性的な嗜好として楽しむ成人もいれば、安心感や肌触り、服のデザインに魅力を感じる成人もいます。同じ言葉を使っていても、何を大切にするかは人それぞれです。",
+  },
+  {
+    question: "一人でも楽しめますか？",
+    answer: "はい。好きな服に着替えたり、ぬいぐるみと一緒に音楽を聴いたり、自分のペースで過ごせます。誰かと一緒に過ごすことや、コミュニティへの参加は自由です。",
+  },
+  {
+    question: "大人用おむつにはどんな種類がありますか？",
+    answer: "紙おむつには、テープで留めるタイプと、下着のように履くパンツタイプがあります。洗って繰り返し使える布おむつもあります。",
+  },
+  {
+    question: "おむもふは誰でも利用できますか？",
+    answer: "おむもふは18歳以上の方限定のコミュニティです。18歳未満の方は閲覧・利用できません。",
+  },
+];
+
 const aboutAbdlStructuredData = [
   {
     "@type": "Article",
     "@id": "https://omumofu.com/aboutabdl#article",
     "url": "https://omumofu.com/aboutabdl",
     "mainEntityOfPage": "https://omumofu.com/aboutabdl",
-    "headline": "ABDLとは？意味や大人用おむつ・リトルの世界をやさしく解説",
+    "headline": pageTitle,
     "description": pageDescription,
     "inLanguage": "ja",
     "image": "https://omumofu.com/assets/images/aboutabdl.webp",
@@ -37,32 +72,11 @@ const aboutAbdlStructuredData = [
   {
     "@type": "FAQPage",
     "@id": "https://omumofu.com/aboutabdl#faq",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "ABDL（エービーディーエル）とはどういう意味ですか？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "ABDLは「Adult Baby / Diaper Lover（アダルトベイビー／ダイパーラバー）」の略称です。大人になっても赤ちゃんや小さな子どものように無邪気に過ごしたり、大人用おむつ（ダイパー）に包まれて癒やしや安心感・ときめきを感じるライフスタイルや嗜好を意味します。"
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "AB（Adult Baby）とDL（Diaper Lover）とリトル（Little）の違いは？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "AB（Adult Baby）はロンパースや哺乳瓶・おしゃぶり等を使って赤ちゃんのように甘えて過ごすスタイル、DL（Diaper Lover）は赤ちゃんになりきらなくてもおむつを着用する感触や見た目・安心感そのものを好むスタイルです。また、赤ちゃんより少し年上の子ども心を持つ「リトル（Little）」や、優しくお世話をする「ケアギバー（ママ・パパ）」などの関係性もあります。"
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "ABDLではどんな楽しみ方やアイテムがありますか？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "可愛い柄つきのABDL専用紙おむつや布おむつ、大人サイズのロンパース・スタイ・哺乳瓶・おしゃぶり、おむつカバーや防水シーツなどがよく使われます。フェチとしてはもちろん、日常のストレスを忘れて心を休ませるセルフケアや癒やしの時間として、自分のペースで楽しまれています。"
-        }
-      }
-    ]
+    "mainEntity": faqs.map(({ question, answer }) => ({
+      "@type": "Question",
+      "name": question,
+      "acceptedAnswer": { "@type": "Answer", "text": answer },
+    })),
   }
 ];
 ---
@@ -90,28 +104,41 @@ const aboutAbdlStructuredData = [
 
     <!-- ヒーローヘッダー -->
     <header class="page-header">
-      <div class="badge-pill">🍼 はじめてのおともだちへ・入門ガイド</div>
-      <h1 class="title-text">ABDLとは？（ABDLってなあに？）</h1>
-      <p class="intro-text">
-        <strong>ABDL（エービーディーエル：Adult Baby / Diaper Lover）</strong>とは、大人になっても赤ちゃんや小さな子どものように無邪気に過ごしたり、ふわふわのおむつ（ダイパー）に包まれて癒やしや安心感・ときめきを感じるライフスタイルや嗜好を意味する言葉だよ🧸✨
-      </p>
+      <h1 class="room-title">ABDLとは？</h1>
+      <small class="r18-note">おむもふの閲覧・ご利用は18歳以上の方に限ります。</small>
+      <div class="intro-text">
+        <p><strong>ABDL（エービーディーエル）</strong>は、Adult Baby（AB）とDiaper Lover（DL）の頭文字を合わせた言葉です。</p>
+        <p>赤ちゃんのように過ごすことを楽しむ大人をAB、大人用おむつの肌触りやデザインなどを好む人をDLと呼びます。</p>
+        <p>どちらか一方が好きな人も、両方が好きな人もいるよ。リトルとの違いや、よく使うアイテムも紹介するね🧸</p>
+      </div>
+      <nav class="guide-nav" aria-label="このページの目次">
+        <strong>📖 このページでわかること</strong>
+        <ol>
+          <li><a href="#styles">AB・DL・リトルの違い</a></li>
+          <li><a href="#lifestyle">ABDLの楽しみ方</a></li>
+          <li><a href="#items">大人用おむつ・グッズ</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+          <li><a href="#community">おむもふについて</a></li>
+          <li><a href="#promises">おむもふからのおやくそく</a></li>
+        </ol>
+      </nav>
     </header>
 
-    <!-- 1. ABDLの3つのスタイル -->
-    <section class="info-section">
+    <!-- 1. 用語の違い -->
+    <section id="styles" class="info-section">
       <h2 class="section-title">
         <span class="num-circle">1</span>
-        <span>ABDLってどんなスタイルがあるの？</span>
+        <span>AB・DL・リトルの違い</span>
       </h2>
       <p class="section-lead">
-        楽しみ方や感じ方はおともだち一人ひとり違うよ。どれかひとつだけでも、全部あわさっていても、きみらしくて素敵なことなんだよ🎀
+        ABDLの「AB」と「DL」、それに「リトル」や「ケアギバー」。それぞれどんな意味があるのか、見ていこう🎀
       </p>
       <div class="card-grid three-cols">
         <div class="content-card">
           <div class="card-tag">👶 おとなの赤ちゃん</div>
-          <h3>Adult Baby (AB)</h3>
+          <h3>AB（Adult Baby）とは？</h3>
           <p>
-            赤ちゃんのように甘えたり、ごろごろしたり、ロンパースやよだれかけ・哺乳瓶・おしゃぶりなどのベビーグッズを使って過ごすスタイルだよ。日常のプレッシャーを忘れて、小さな「リトル」に戻れる癒やしの時間を楽しんでいるよ。
+            アダルトベイビーは、赤ちゃんのように過ごすことを楽しむ大人のこと。大人用のロンパースを着たり、お気に入りのぬいぐるみと一緒にお昼寝したり、過ごし方はいろいろだよ。
           </p>
           <div class="image-frame">
             <img src={AdultBabyAB.src} width={AdultBabyAB.width} height={AdultBabyAB.height} alt="Adult Baby (AB・大人の赤ちゃん) のイラスト" class="image" loading="lazy" decoding="async" />
@@ -120,9 +147,9 @@ const aboutAbdlStructuredData = [
 
         <div class="content-card">
           <div class="card-tag">🧷 おむつ愛好家</div>
-          <h3>Diaper Lover (DL)</h3>
+          <h3>DL（Diaper Lover）とは？</h3>
           <p>
-            おむつを身につける感触や見た目、おむつの中で過ごす安心感・解放感が大好きなスタイルだよ。赤ちゃんになりきらなくても、「おむつそのものが好き！」というおともだちもたくさんいるよ。
+            ダイパーラバーは、おむつそのものが好きな人のこと。ふわふわした着け心地が好きな人も、色や柄を選ぶのが楽しい人もいるよ。赤ちゃんのように過ごすかどうかは人それぞれだよ。
           </p>
           <div class="image-frame">
             <img src={DiaperLoverDL.src} width={DiaperLoverDL.width} height={DiaperLoverDL.height} alt="Diaper Lover (DL・おむつ愛好家) のイラスト" class="image" loading="lazy" decoding="async" />
@@ -131,9 +158,10 @@ const aboutAbdlStructuredData = [
 
         <div class="content-card">
           <div class="card-tag">🧸 リトル＆ケアギバー</div>
-          <h3>Little / Caregiver</h3>
+          <h3>リトル・ケアギバーとは？</h3>
           <p>
-            赤ちゃんよりも少しお兄さん・お姉さんな子ども心を持つ「リトル（Little）」や、おむつ替えやミルクで優しくお世話をしてあげる「ママ・パパ（Caregiver / お世話係）」など、いろんな関係性があるよ。
+            おむもふでは、子どものような気持ちで過ごす大人を「リトル（Little）」、相手の希望に合わせて見守ったりお世話をしたりする大人を「ケアギバー（Caregiver）」と呼んでいるよ。<br />
+            <a class="guide-link" href="/aboutlittle">リトルについてもっと詳しく知る →</a>
           </p>
           <div class="image-frame">
             <img src={TBDL.src} width={TBDL.width} height={TBDL.height} alt="リトル＆ケアギバー（お世話係）のイラスト" class="image" loading="lazy" decoding="async" />
@@ -143,10 +171,10 @@ const aboutAbdlStructuredData = [
     </section>
 
     <!-- 2. ABDLのすごしかた -->
-    <section class="info-section">
+    <section id="lifestyle" class="info-section">
       <h2 class="section-title">
         <span class="num-circle">2</span>
-        <span>ABDLのやさしい過ごし方</span>
+        <span>ABDLの楽しみ方は人それぞれ</span>
       </h2>
       <div class="lifestyle-content">
         <div class="video-wrapper lifestyle-video">
@@ -162,38 +190,38 @@ const aboutAbdlStructuredData = [
         </div>
         <ul class="custom-list">
           <li>
-            <strong>ふわふわの安心感に包まれる時間</strong><br />
-            おむつを着けて過ごすことや、お漏らし・おねしょをすることも、ここでは自然なこととして優しく受け入れられているよ。
+            <strong>お気に入りを選ぶ時間</strong><br />
+            やわらかい肌触りや好きな柄を目印に、大人用おむつや部屋着を選ぶのも楽しみのひとつだよ。
           </li>
           <li>
-            <strong>心の休息・セルフケアとして</strong><br />
-            ドキドキするフェチとしてはもちろん、「頑張りすぎた大人の自分を休ませる癒やし」や「ありのままの自分らしさ」として楽しむおともだちが多いよ。
+            <strong>ひとりでほっとひと息</strong><br />
+            好きな服に着替えて、絵本を読んだり、音楽を聴いたり。いつものお部屋でのんびり過ごしてみてね。
           </li>
           <li>
-            <strong>おむつ替えやだっこは信頼のしるし</strong><br />
-            パートナーやおともだちとのおむつ交換・お世話ごっこは、愛情と安心を確かめあう大切なコミュニケーションのひとつだよ。
+            <strong>誰かと一緒に過ごすとき</strong><br />
+            成人同士で、したいことや苦手なことを先に話しておこう。途中で気持ちが変わったら、いつでもやめていいんだよ。
           </li>
           <li>
             <strong>自分のペースで楽しめる</strong><br />
-            週末だけリトルになる子も、毎日おむつで過ごす子も、トイトレごっこを楽しむ子も、みんな自分のペースで無理なく楽しんでいるよ。
+            週末にゆっくり時間をとる人もいれば、寝る前の少しの時間を楽しむ人もいるよ。
           </li>
         </ul>
       </div>
     </section>
 
     <!-- 3. よく使うおきにいりアイテム -->
-    <section class="info-section">
+    <section id="items" class="info-section">
       <h2 class="section-title">
         <span class="num-circle">3</span>
-        <span>よく使うおきにいりアイテム</span>
+        <span>ABDLで使われる大人用おむつ・グッズ</span>
       </h2>
       <p class="section-lead">
-        リトルちゃんやおむつ好きさんが愛用している、かわいいアイテムたちを紹介するね🍼
+        お気に入りのアイテムを見つけるヒントを紹介するね。全部そろえる必要はないよ🍼
       </p>
       <div class="card-grid four-cols">
         <div class="content-card item-card">
-          <h3>🧷 おむつ</h3>
-          <p class="item-desc">可愛い柄つきのABDL専用おむつ（ABU等）や、ふわふわの紙おむつ・布おむつ</p>
+          <h3>🧷 大人用おむつ</h3>
+          <p class="item-desc">無地のものからカラフルな柄のものまで、肌触りやデザインもさまざま</p>
           <div class="image-frame small">
             <img src={Diaper.src} width={Diaper.width} height={Diaper.height} alt="ABDL用おむつのイラスト" class="image" loading="lazy" decoding="async" />
           </div>
@@ -223,59 +251,95 @@ const aboutAbdlStructuredData = [
           </div>
         </div>
       </div>
+      <h3 class="item-guide-title">大人用おむつの種類と選び方</h3>
+      <ul class="custom-list">
+        <li><strong>テープタイプ</strong>は、左右のテープを留める位置でフィット感を調整できるよ。</li>
+        <li><strong>パンツタイプ</strong>は、下着のように足を通して引き上げる形。自分で脱ぎ履きしやすいよ。</li>
+        <li><strong>布おむつ</strong>は、洗って繰り返し使えるよ。上から防水のおむつカバーを重ねて使うものもあるよ。</li>
+      </ul>
+      <p class="size-tip">同じMサイズでも製品によって大きさが違うよ。パッケージのウエストやヒップの目安を確認してね。</p>
     </section>
 
-    <!-- 4. おむもふでできること -->
-    <section class="info-section">
+    <!-- 4. よくある質問 -->
+    <section id="faq" class="info-section">
       <h2 class="section-title">
         <span class="num-circle">4</span>
-        <span>「おむもふ」でできること</span>
+        <span>ABDLについてよくある質問</span>
+      </h2>
+      {faqs.map(({ question, answer }) => (
+        <details class="faq-item">
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </section>
+
+    <!-- 5. おむもふでできること -->
+    <section id="community" class="info-section">
+      <h2 class="section-title">
+        <span class="num-circle">5</span>
+        <span>ABDLコミュニティ「おむもふ」について</span>
       </h2>
       <p class="section-lead">
-        おむもふでは、同じ趣味やこころのすがたを持つおともだちと安心して繋がれるお部屋を用意しているよ🌈
+        おむもふは、ABDLやリトルに関心のある18歳以上の方が、趣味の情報や体験談を共有したり、作品を楽しんだりできる場所だよ🌈
       </p>
       <div class="feature-links-grid">
         <a href="/aboutlittle" class="feature-link-card">
-          <span class="feature-emoji">🧸</span>
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/aboutlittle.webp') 49% 0% / 365% no-repeat"></span>
           <div>
             <strong>リトルについて知る</strong>
             <span>「こころのすがた」や「ときめきスタイル」を見つけよう</span>
           </div>
         </a>
         <a href="/messageboard" class="feature-link-card">
-          <span class="feature-emoji">📝</span>
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/sectionmessageboard.webp') 1% 20% / 340% no-repeat"></span>
           <div>
             <strong>おむつ掲示板</strong>
             <span>おすすめのおむつ情報や体験談・気になる話題でおしゃべりしよう</span>
           </div>
         </a>
         <a href="/events" class="feature-link-card">
-          <span class="feature-emoji">🎪</span>
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/events.webp') 48% 0% / 260% no-repeat"></span>
           <div>
             <strong>おむつイベント</strong>
             <span>ABDL・リトル向けのオフ会や交流イベントを探そう</span>
           </div>
         </a>
         <a href="/gallery" class="feature-link-card">
-          <span class="feature-emoji">🖼️</span>
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/gallery.webp') 6% 34% / 204% no-repeat"></span>
           <div>
-            <strong>おむつ画廊＆おむつ文庫</strong>
-            <span>かわいいおむつイラスト・写真や癒やしの物語を楽しもう</span>
+            <strong>おむつ画廊</strong>
+            <span>テーマごとにイラストを見てみよう</span>
+          </div>
+        </a>
+        <a href="/literature" class="feature-link-card">
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/literature.webp') 0% 22% / 210% no-repeat"></span>
+          <div>
+            <strong>おむつ文庫</strong>
+            <span>ひとやすみのお供に、読み切りの短編小説をどうぞ</span>
+          </div>
+        </a>
+        <a href="/cinema" class="feature-link-card">
+          <span class="feature-portrait" aria-hidden="true" style="background: url('/assets/images/cinema.webp') 5% 42% / 198% no-repeat"></span>
+          <div>
+            <strong>おむつシネマ</strong>
+            <span>気になるショート動画を選んで楽しもう</span>
           </div>
         </a>
       </div>
     </section>
 
-    <!-- 5. コミュニティからのおやくそく＆メッセージ -->
-    <section class="info-section community-message">
+    <!-- 6. コミュニティからのおやくそく＆メッセージ -->
+    <section id="promises" class="info-section community-message">
       <h2 class="section-title" style="justify-content: center;">
-        <span class="num-circle">5</span>
+        <span class="num-circle">6</span>
         <span>おむもふからのおやくそく 💖</span>
       </h2>
-      <p>
-        ここは、ABDLやリトルのおともだちみんなが安心して自分らしくいられる秘密のお部屋です。<br />
-        性別・スタイル・歴の長さを問わず、お互いの「好き」を尊重しあいながら仲よく遊ぼうね。
-      </p>
+      <ul class="custom-list">
+        <li>お互いの「好き」を尊重して、自分の楽しみ方を相手に押しつけないでね。</li>
+        <li>連絡やお誘いは相手の気持ちを確かめてから。断られたり、返事がなかったりしたら、繰り返し誘わないでね。</li>
+        <li>自分や相手の本名・住所・連絡先は公開せず、写真やメッセージを本人の同意なく共有しないでね。</li>
+      </ul>
       <div class="final-message">
         <strong>みんなの笑顔と「もふもふ」があふれる優しいコミュニティにしようね🍼✨</strong>
         <small class="r18-note">
@@ -293,49 +357,14 @@ const aboutAbdlStructuredData = [
     padding: 2rem 1.5rem;
     box-sizing: border-box;
   }
-
-  .breadcrumb-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
-    color: #7d5b6b;
-    margin-bottom: 1rem;
-  }
-
-  .breadcrumb-nav a {
-    color: #d36ba6;
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  .breadcrumb-nav a:hover {
-    text-decoration: underline;
-  }
-
   /* ヘッダー */
   .page-header {
     text-align: center;
     margin-bottom: 2.5rem;
   }
 
-  .badge-pill {
-    display: inline-block;
-    background: #fffafc;
-    color: #d36ba6;
-    border: 2px dashed #ffc0cb;
-    border-radius: 9999px;
-    padding: 4px 16px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    margin-bottom: 0.75rem;
-  }
-
-  .title-text {
-    font-size: 2.4rem;
-    color: #d36ba6;
-    margin: 0 0 1.2rem 0;
-    text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff;
+  .page-header .r18-note {
+    margin-bottom: 1rem;
   }
 
   .intro-text {
@@ -349,6 +378,49 @@ const aboutAbdlStructuredData = [
     border: 2px dashed #ffc0cb;
     color: #6b4c5b;
     line-height: 1.85;
+  }
+
+  .intro-text p {
+    color: inherit;
+    font: inherit;
+  }
+
+  .intro-text p + p {
+    margin-top: 0.65rem;
+  }
+
+  .guide-nav {
+    max-width: 720px;
+    margin: 1.25rem auto 0;
+    color: var(--plum);
+  }
+
+  .guide-nav ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 0 1.5rem;
+    max-width: 36rem;
+    margin: 0.5rem auto 0;
+    list-style: decimal;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .guide-nav li {
+    margin-left: 1.6rem;
+  }
+
+  .guide-nav a,
+  .guide-link {
+    color: var(--rose);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .guide-nav a {
+    display: block;
+    padding: 0.65rem 0;
   }
 
   /* 各セクション共通 */
@@ -367,11 +439,11 @@ const aboutAbdlStructuredData = [
     align-items: center;
     gap: 0.75rem;
     margin: 0 0 1.25rem 0;
-    padding: 0.8rem 1.2rem;
-    border-radius: 9999px;
-    background: #fff5f8;
+    padding: 0 0 .8rem;
+    font-family: var(--hand);
+    background: transparent;
     color: #a05585;
-    box-shadow: 0 3px 8px rgba(240, 120, 180, 0.15);
+    border-bottom: 2px dotted var(--stitch);
     text-align: left;
   }
 
@@ -387,7 +459,7 @@ const aboutAbdlStructuredData = [
     justify-content: center;
     width: 32px;
     height: 32px;
-    background: #f78fb3;
+    background: var(--rose);
     color: #ffffff;
     font-size: 1.05rem;
     border-radius: 50%;
@@ -401,7 +473,7 @@ const aboutAbdlStructuredData = [
     gap: 1.25rem;
   }
   .three-cols {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   }
   .four-cols {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -425,9 +497,9 @@ const aboutAbdlStructuredData = [
 
   .card-tag {
     align-self: center;
-    background: #eef9e6;
-    color: #6ca329;
-    border: 1px dashed #b5f57c;
+    background: var(--mint);
+    color: var(--teal);
+    border: 1px dashed var(--mint-line);
     font-size: 0.78rem;
     font-weight: bold;
     padding: 2px 12px;
@@ -438,7 +510,7 @@ const aboutAbdlStructuredData = [
   .content-card h3 {
     margin: 0 0 0.6rem 0;
     text-align: center;
-    color: #d36ba6;
+    color: var(--rose);
     font-size: 1.2rem;
   }
 
@@ -454,7 +526,7 @@ const aboutAbdlStructuredData = [
   .content-card.item-card h3 {
     margin: 0 0 0.5rem 0;
     text-align: center;
-    color: #d36ba6;
+    color: var(--rose);
     font-size: 1.08rem;
   }
 
@@ -504,9 +576,6 @@ const aboutAbdlStructuredData = [
     .info-section {
       padding: 1.5rem 1.2rem;
     }
-    .title-text {
-      font-size: 1.9rem;
-    }
     .section-title {
       font-size: 1.2rem;
     }
@@ -550,7 +619,7 @@ const aboutAbdlStructuredData = [
   }
 
   .custom-list li strong {
-    color: #d36ba6;
+    color: var(--rose);
   }
 
   .custom-list li::before {
@@ -561,10 +630,49 @@ const aboutAbdlStructuredData = [
     font-size: 1.2rem;
   }
 
-  /* 4. おむもふ機能リンク */
+  .item-guide-title {
+    margin: 1.5rem 0 0.8rem;
+    font-weight: 700;
+    color: var(--rose);
+  }
+
+  .size-tip,
+  .faq-item p {
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .size-tip {
+    margin-top: 0.8rem;
+  }
+
+  /* 4. よくある質問 */
+  .faq-item {
+    background: #fffafc;
+    border: 1.5px solid #ffe0e6;
+    border-radius: 14px;
+  }
+
+  .faq-item + .faq-item {
+    margin-top: 0.75rem;
+  }
+
+  .faq-item summary {
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    color: var(--rose);
+    font-weight: 700;
+    border-radius: inherit;
+  }
+
+  .faq-item p {
+    padding: 0 1rem 0.85rem;
+  }
+
+  /* 5. おむもふ機能リンク */
   .feature-links-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 1rem;
   }
 
@@ -587,26 +695,37 @@ const aboutAbdlStructuredData = [
     border-color: #f78fb3;
   }
 
-  .feature-emoji {
-    font-size: 2rem;
-    flex-shrink: 0;
+  .feature-portrait {
+    flex: none;
+    width: clamp(56px, 22%, 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #ffc4d6, 0 3px 8px #94517d21;
+  }
+
+  @media (max-width: 400px) {
+    .feature-link-card {
+      gap: 12px;
+      padding: 0.9rem 0.75rem;
+    }
   }
 
   .feature-link-card strong {
     display: block;
-    color: #d36ba6;
+    color: var(--rose);
     font-size: 1.02rem;
     margin-bottom: 2px;
   }
 
-  .feature-link-card span {
+  .feature-link-card div span {
     display: block;
     color: #7d5b6b;
     font-size: 0.83rem;
     line-height: 1.4;
   }
 
-  /* 5. コミュニティメッセージ */
+  /* 6. コミュニティメッセージ */
   .community-message {
     background: linear-gradient(135deg, #fff5f8 0%, #f3fdec 100%);
     border-color: #ffc0cb;
@@ -621,14 +740,14 @@ const aboutAbdlStructuredData = [
   }
 
   .final-message strong {
-    color: #d36ba6;
+    color: var(--rose);
     display: block;
     margin-bottom: 0.6rem;
   }
 
   .r18-note {
     display: block;
-    color: #e57373;
+    color: #984763;
     font-size: 0.82rem;
     font-weight: bold;
   }

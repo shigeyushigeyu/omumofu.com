@@ -128,7 +128,7 @@ export const UserList: React.FC = () => {
   return (
     <div className="profile-card">
       <div className="user-header" style={{ marginBottom: '25px' }}>
-        <h1>おともだち検索</h1>
+        <h1 className="room-title">おともだちさがし</h1>
         <p className="section-desc" style={{ marginTop: '8px', marginBottom: 0 }}>
           プロフィールを公開しているおともだちを、名前やオプションから探せるよ🍼
         </p>
@@ -187,9 +187,9 @@ export const UserList: React.FC = () => {
                     style={{
                       marginLeft: '10px',
                       fontSize: '0.85rem',
-                      backgroundColor: '#eef9e6',
-                      color: '#8cc63f',
-                      border: '1px dashed #b5f57c',
+                      backgroundColor: 'var(--mint)',
+                      color: 'var(--teal)',
+                      border: '1px dashed var(--mint-line)',
                       padding: '2px 10px',
                       borderRadius: '9999px',
                     }}
@@ -271,9 +271,9 @@ export const UserList: React.FC = () => {
                     style={{
                       marginLeft: '10px',
                       fontSize: '0.85rem',
-                      backgroundColor: '#eef9e6',
-                      color: '#8cc63f',
-                      border: '1px dashed #b5f57c',
+                      backgroundColor: 'var(--mint)',
+                      color: 'var(--teal)',
+                      border: '1px dashed var(--mint-line)',
                       padding: '2px 10px',
                       borderRadius: '9999px',
                     }}
@@ -358,8 +358,8 @@ export const UserList: React.FC = () => {
                   key={`tokimeki-${id}`}
                   onClick={() => toggleTokimeki(id)}
                   style={{
-                    background: '#fafffa',
-                    border: '1px solid #b5f57c',
+                    background: '#f4fffb',
+                    border: '1px solid var(--mint-line)',
                     padding: '4px 10px',
                     borderRadius: '9999px',
                     fontSize: '0.8rem',

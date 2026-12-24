@@ -199,7 +199,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ currentUser, o
                 }}
                 style={{ flex: 1, padding: '10px 15px', border: '2px dotted #ffc0cb', borderRadius: '12px', outline: 'none' }}
               />
-              <button type="button" onClick={handleAddTag} style={{ background: '#eef9e6', color: '#8cc63f', border: '2px dashed #b5f57c', borderRadius: '12px', padding: '0 20px', fontWeight: 'bold', cursor: 'pointer' }}>追加</button>
+              <button type="button" onClick={handleAddTag} style={{ background: 'var(--mint)', color: 'var(--teal)', border: '2px dashed var(--mint-line)', borderRadius: '12px', padding: '0 20px', fontWeight: 'bold', cursor: 'pointer' }}>追加</button>
             </div>
             
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>

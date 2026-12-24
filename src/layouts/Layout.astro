@@ -4,6 +4,12 @@ export interface BreadcrumbItem {
   url: string;
 }
 
+export interface SiteNavItem {
+  name: string;
+  description: string;
+  url: string;
+}
+
 export interface Props {
   title?: string;
   description?: string;
@@ -15,6 +21,7 @@ export interface Props {
   dateModified?: string;
   canonicalPath?: string;
   breadcrumbs?: BreadcrumbItem[];
+  homeNavigationItems?: SiteNavItem[];
   extraStructuredData?: Record<string, any> | Array<Record<string, any>>;
 }
 
@@ -29,6 +36,7 @@ const {
   dateModified,
   canonicalPath,
   breadcrumbs,
+  homeNavigationItems,
   extraStructuredData,
 } = Astro.props;
 
@@ -73,6 +81,48 @@ const resolvedBreadcrumbs: BreadcrumbItem[] = breadcrumbs
         ]
       : []);
 
+const defaultHomeNavItems: SiteNavItem[] = [
+  {
+    name: "おむつ掲示板",
+    description: "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる公開掲示板",
+    url: "/messageboard",
+  },
+  {
+    name: "おむつイベント",
+    description: "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の告知・コメント",
+    url: "/events",
+  },
+  {
+    name: "ABDLとは",
+    description: "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
+    url: "/aboutabdl",
+  },
+  {
+    name: "リトルについて",
+    description: "リトルの世界やこころのすがた・楽しみ方についての紹介",
+    url: "/aboutlittle",
+  },
+  {
+    name: "おむつ画廊",
+    description: "かわいいおむつ作品を集めた、ABDL・リトルのためのやさしいギャラリー",
+    url: "/gallery",
+  },
+  {
+    name: "おむつシネマ",
+    description: "ABDL・リトルのおむつ動画を楽しめるシネマコーナー",
+    url: "/cinema",
+  },
+  {
+    name: "おむつ文庫",
+    description: "ABDL・リトル向けのおむつ物語や小説・体験談が読める文庫コーナー",
+    url: "/literature",
+  },
+];
+
+const resolvedHomeNavItems = (homeNavigationItems && homeNavigationItems.length > 0)
+  ? homeNavigationItems
+  : defaultHomeNavItems;
+
 const extraNodes = extraStructuredData
   ? (Array.isArray(extraStructuredData) ? extraStructuredData : [extraStructuredData])
   : [];
@@ -115,57 +165,13 @@ const graphNodes: Record<string, any>[] = [
     ? [{
         "@type": "ItemList",
         "name": "おむもふ メインナビゲーション",
-        "itemListElement": [
-          {
-            "@type": "SiteNavigationElement",
-            "position": 1,
-            "name": "ABDLとは",
-            "description": "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
-            "url": `${siteUrl}/aboutabdl`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 2,
-            "name": "リトルについて",
-            "description": "リトルの世界やこころのすがた・楽しみ方についての紹介",
-            "url": `${siteUrl}/aboutlittle`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 3,
-            "name": "おむつ掲示板",
-            "description": "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる掲示板",
-            "url": `${siteUrl}/messageboard`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 4,
-            "name": "おむつイベント",
-            "description": "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の案内・主催登録",
-            "url": `${siteUrl}/events`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 5,
-            "name": "おむつ画廊",
-            "description": "かわいいおむつ作品を集めた、ABDL・リトルのためのやさしいギャラリー",
-            "url": `${siteUrl}/gallery`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 6,
-            "name": "おむつシネマ",
-            "description": "ABDL・リトルのおむつ動画を楽しめるシネマコーナー",
-            "url": `${siteUrl}/cinema`
-          },
-          {
-            "@type": "SiteNavigationElement",
-            "position": 7,
-            "name": "おむつ文庫",
-            "description": "ABDL・リトル向けのおむつ物語や小説・体験談が読める文庫コーナー",
-            "url": `${siteUrl}/literature`
-          }
-        ]
+        "itemListElement": resolvedHomeNavItems.map((item, idx) => ({
+          "@type": "SiteNavigationElement",
+          "position": idx + 1,
+          "name": item.name,
+          "description": item.description,
+          "url": item.url.startsWith("http") ? item.url : new URL(item.url, siteUrl).toString()
+        }))
       }]
     : []),
   ...extraNodes
@@ -175,6 +181,12 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": graphNodes
 };
+
+// HTML <script> 内への安全なJSON-LD直列化（S01対応: '<' 等をUnicodeエスケープ）
+const serializedStructuredData = JSON.stringify(structuredData)
+  .replace(/</g, "\\u003c")
+  .replace(/\u2028/g, "\\u2028")
+  .replace(/\u2029/g, "\\u2029");
 ---
 
 <!DOCTYPE html>
@@ -227,24 +239,13 @@ const structuredData = {
   <link rel="me" href="https://www.instagram.com/omumofu" />
 
   {!noindex && (
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script type="application/ld+json" set:html={serializedStructuredData} />
   )}
 
   <slot name="head" />
   <meta name="generator" content="Astro" />
 </head>
-<body>
+<body class:list={{ "pastel-sky": !isHomePage && !normalizedPathname.startsWith("/literature/") }}>
   <slot />
 </body>
 </html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    font-family: "M PLUS Rounded 1c", sans-serif;
-    color: #5c524e;
-  }
-</style>

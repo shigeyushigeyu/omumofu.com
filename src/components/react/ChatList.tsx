@@ -78,7 +78,7 @@ export const ChatList: React.FC = () => {
     return (
       <div className="profile-card" style={{ textAlign: 'center' }}>
         <LogIn size={48} color="#ffc0cb" style={{ margin: '0 auto 1rem' }} />
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: '#333' }}>
+        <h2 className="room-title">
           ログインが必要です
         </h2>
         <p style={{ color: '#888', marginBottom: '1.5rem' }}>
@@ -94,7 +94,7 @@ export const ChatList: React.FC = () => {
   return (
     <div className="profile-card">
       <div className="user-header" style={{ marginBottom: '28px' }}>
-        <h1>おともだちチャット 💬</h1>
+        <h1 className="room-title">チャット一覧</h1>
         <p className="section-desc" style={{ marginTop: '8px', marginBottom: 0 }}>
           やり取りしているおともだちとのトークルーム一覧だよ🧸
         </p>

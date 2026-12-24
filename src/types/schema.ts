@@ -82,3 +82,21 @@ export interface EventModel {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface GalleryImageStats {
+  id: string; // `${themeId}_${imageId}`
+  themeId: string;
+  imageId: string;
+  likeCount: number;
+  commentCount: number;
+  updatedAt: Date;
+}
+
+export interface GalleryComment {
+  id: string;
+  galleryImageId: string;
+  authorId: string;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+}

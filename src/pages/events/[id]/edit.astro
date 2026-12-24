@@ -10,7 +10,7 @@ const { id } = Astro.params;
 <Layout title="イベントの編集" noindex={true}>
   <AppBar title="イベントの編集" />
   
-  <div class="min-h-screen pt-10 pb-20">
+  <main class="event-page">
     <EventForm eventId={id as string} client:load />
-  </div>
+  </main>
 </Layout>

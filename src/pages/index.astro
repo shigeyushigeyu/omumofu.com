@@ -1,288 +1,286 @@
 ---
-// src/pages/index.astro
 import AppBar from "../components/shared/AppBar.astro";
-import '../styles/common.css';
-import Layout from '../layouts/Layout.astro';
-import AboutLittle from '../components/sections/aboutlittle.astro';
-import AboutABDL from '../components/sections/aboutabdl.astro';
-import SectionMessageBoard from '../components/sections/sectionmessageboard.astro';
-import Literature from '../components/sections/literature.astro';
-import Gallery from '../components/sections/gallery.astro';
-import Cinema from '../components/sections/cinema.astro';
-import Timeline from '../components/sections/timeline.astro';
-import Events from '../components/sections/events.astro';
-import Users from '../components/sections/users.astro';
-import Hero from '../components/sections/hero.astro';
+import Layout, { type SiteNavItem } from "../layouts/Layout.astro";
+import Hero from "../components/sections/hero.astro";
 
-const quickNavItems = [
-  { icon: "🧷", label: "ABDLとは", href: "/aboutabdl" },
-  { icon: "🧸", label: "リトルについて", href: "/aboutlittle" },
-  { icon: "📝", label: "おむつ掲示板", href: "/messageboard" },
-  { icon: "🎪", label: "おむつイベント", href: "/events" },
-  { icon: "🖼️", label: "おむつ画廊", href: "/gallery" },
-  { icon: "🎬", label: "おむつシネマ", href: "/cinema" },
-  { icon: "📖", label: "おむつ文庫", href: "/literature" },
-  { icon: "🎀", label: "おむつタイムライン", href: "/timeline", nofollow: true },
-  { icon: "🍼", label: "おともだち検索", href: "/users", nofollow: true },
+interface HomeLinkItem {
+  label: string;
+  summary: string;
+  href: string;
+  image: string;
+  // サムネイルの表示位置と拡大率（background の position / size）
+  crop: string;
+  nofollow?: boolean;
+  seoDescription?: string;
+}
+
+const board = {
+  label: "おむつ掲示板",
+  summary: "はき心地の話から雑談まで",
+  href: "/messageboard",
+  image: "sectionmessageboard",
+  crop: "1% 20% / 340%",
+  seoDescription: "ABDL愛好家やリトル同士でおむつ情報や体験談・日常を気軽におしゃべりできる公開掲示板",
+};
+
+const rooms: HomeLinkItem[] = [
+  board,
+  {
+    label: "おともだちさがし",
+    summary: "好きなものが一緒の人は？",
+    href: "/users",
+    image: "index_back",
+    crop: "50% 3% / 160%",
+    nofollow: true,
+  },
+  {
+    label: "タイムライン",
+    summary: "写真・イラスト、今日の二択",
+    href: "/timeline",
+    image: "timeline",
+    crop: "6% 22% / 240%",
+    nofollow: true,
+  },
+  {
+    label: "おむつイベント",
+    summary: "交流会やオフ会のお知らせ",
+    href: "/events",
+    image: "events",
+    crop: "48% 0% / 260%",
+    seoDescription: "ABDL愛好家・リトル向けのおむつイベント情報やオフ会の告知・コメント",
+  },
 ];
+
+const guides: HomeLinkItem[] = [
+  {
+    label: "ABDLとは",
+    summary: "言葉の意味と、おむつの楽しみ方",
+    href: "/aboutabdl",
+    image: "aboutabdl",
+    crop: "99% 15% / 250%",
+    seoDescription: "ABDL（Adult Baby / Diaper Lover）についてのわかりやすい入門解説",
+  },
+  {
+    label: "リトルについて",
+    summary: "こころのすがたと、ときめきスタイル",
+    href: "/aboutlittle",
+    image: "aboutlittle",
+    crop: "49% 0% / 365%",
+    seoDescription: "リトルの世界やこころのすがた・楽しみ方についての紹介",
+  },
+];
+
+const works: HomeLinkItem[] = [
+  {
+    label: "おむつ画廊",
+    summary: "写真とイラストのギャラリー",
+    href: "/gallery",
+    image: "gallery",
+    crop: "6% 34% / 204%",
+    seoDescription: "かわいいおむつ作品を集めた、ABDL・リトルのためのやさしいギャラリー",
+  },
+  {
+    label: "おむつシネマ",
+    summary: "ひとやすみに、ショート動画を",
+    href: "/cinema",
+    image: "cinema",
+    crop: "5% 42% / 198%",
+    seoDescription: "ABDL・リトルのおむつ動画を楽しめるシネマコーナー",
+  },
+  {
+    label: "おむつ文庫",
+    summary: "短編「おむつ後輩さんの物語」",
+    href: "/literature",
+    image: "literature",
+    crop: "0% 22% / 210%",
+    seoDescription: "ABDL・リトルのおむつ物語や小説・体験談が読める文庫コーナー",
+  },
+];
+
+const sections = [
+  { id: "rooms", title: "みんなの広場", items: rooms },
+  { id: "content", title: "はじめての方へ", items: guides },
+  { id: "works", title: "おむもふ作品館", items: works },
+];
+
+// 公開検索向けの説明がある項目だけを、画面と同じ順で出力する。
+const homeNavigationItems: SiteNavItem[] = sections.flatMap(({ items }) =>
+  items.flatMap(({ label, href, seoDescription }) =>
+    seoDescription ? [{ name: label, description: seoDescription, url: href }] : []
+  )
+);
 ---
 
-<Layout>
-  <AppBar />
+<Layout image="/assets/images/og-image.jpg" homeNavigationItems={homeNavigationItems}>
+  <div class="home">
+    <AppBar showBack={false} />
+    <main>
+      <Hero primaryHref={board.href} />
+      {sections.map(({ id, title, items }) => (
+        <section id={id} aria-labelledby={id + "-title"}>
+          <h2 class="room-title" id={id + "-title"}>{title}</h2>
+          <ul>
+            {items.map(({ label, summary, href, image, crop, nofollow }) => (
+              <li>
+                <a href={href} rel={nofollow ? "nofollow" : undefined}>
+                  <span class="portrait" aria-hidden="true" style={`background: url('/assets/images/${image}.webp') ${crop} no-repeat`}></span>
+                  <span class="caption">
+                    <span class="name">{label}</span>
+                    <span class="summary">{summary.split(/(?<=、)/).map(part => <span>{part}</span>)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
 
-  <div class="fixed-background"></div>
-  <main class="home-main">
-    <h1 class="home-hero-heading">
-      <span class="home-hero-brand">おむもふ</span>
-      <span class="home-hero-tagline">🍼 ABDL・おむつ愛好家とリトルの総合コミュニティ 🧸</span>
-    </h1>
-    <Hero />
-
-    <!-- SEO & ユーザビリティ向上のためのメインナビゲーション -->
-    <nav class="home-quick-nav" aria-label="おむもふコーナー案内">
-      <div class="quick-nav-title">✨ おむもふのお部屋一覧 ✨</div>
-      <ul class="home-quick-nav-list">
-        {quickNavItems.map((item) => (
-          <li>
-            <a href={item.href} rel={item.nofollow ? "nofollow" : undefined} class="home-quick-nav-pill">
-              <span aria-hidden="true">{item.icon}</span>
-              <span>{item.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <!-- 各コーナーのセクション一覧（quickNavItems と同じ順序・名称に統一） -->
-    <div class="home-sections-stack">
-      <AboutABDL />
-      <AboutLittle />
-      <SectionMessageBoard />
-      <Events />
-      <Gallery />
-      <Cinema />
-      <Literature />
-      <Timeline />
-      <Users />
-    </div>
-
-    <footer class="home-footer">
-      <nav aria-label="フッターナビゲーション">
-        <ul class="footer-links">
-          {quickNavItems.map((item) => (
-            <li><a href={item.href} rel={item.nofollow ? "nofollow" : undefined}>{item.label}</a></li>
-          ))}
-          <li><a href="/sitemap">サイトマップ</a></li>
-        </ul>
-      </nav>
+    <footer>
+      <p>18歳以上限定<span>18歳未満の方の閲覧・利用はお断りします。</span></p>
+      <a href="/sitemap">サイトマップ</a>
     </footer>
-  </main>
+  </div>
 </Layout>
 
 <style>
-  .home-main {
-    margin-top: 84px;
-    padding: 2rem 1.5rem;
+  .home {
+    background: var(--paper);
   }
-
-  .home-hero-heading {
-    margin: 0 0 1.2rem 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .home-hero-brand {
-    display: block;
-    font-size: 2.8rem;
-    line-height: 1.25;
-  }
-
-  .home-hero-tagline {
-    display: block;
-    font-size: 1.15rem;
-    font-weight: bold;
-    color: #d06d9c;
-    line-height: 1.5;
-  }
-
-  @media screen and (min-width: 640px) {
-    .home-main {
-      padding: 2.5rem 2.5rem;
-    }
-  }
-
-  .home-quick-nav {
-    margin: 1.8rem 0 2.8rem;
-    padding: 1.25rem 1rem;
-    background: rgba(255, 250, 252, 0.95);
-    border: 2px dashed #ffc0cb;
-    border-radius: 20px;
-    box-shadow: 0 4px 12px rgba(240, 120, 180, 0.1);
-  }
-
-  .quick-nav-title {
-    text-align: center;
-    font-size: 1rem;
-    font-weight: bold;
-    color: #d36ba6;
-    margin-bottom: 0.85rem;
-  }
-
-  .home-quick-nav-list {
-    list-style: none;
+  main {
+    max-width: none;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
+    padding: 64px 0 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-family: inherit;
   }
-
-  .home-quick-nav-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 14px;
-    border-radius: 9999px;
-    background: #ffffff;
-    border: 1.5px solid #ffe0e6;
-    color: #a05585;
-    font-weight: bold;
-    font-size: 0.88rem;
-    text-decoration: none;
-    box-shadow: 0 2px 6px rgba(240, 120, 180, 0.1);
-    transition: all 0.2s ease;
+  section {
+    padding: 48px 4% 68px;
   }
-
-  .home-quick-nav-pill:hover {
-    background: #ffe0e6;
-    border-color: #ffc0cb;
-    color: #d36ba6;
-    transform: translateY(-2px);
+  #rooms {
+    padding-top: 12px;
+    background:
+      radial-gradient(ellipse at 7% 40%, #ffebf480, transparent 25%),
+      radial-gradient(ellipse at 95% 60%, #eeeaff88, transparent 25%);
   }
-
-  /* =========================================================
-     各セクションを独立した可愛いカード枠にまとめ、
-     「① タイトル(h2) → ② 説明文(p) → ③ 画像(.image-wrapper)」
-     の親子関係・順序が一目で分かるようにする
-     ========================================================= */
-  .home-sections-stack {
+  .home .room-title { margin-bottom: 36px; }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1120px;
+    margin: auto;
+  }
+  li { --accent: #ffc4d6; }
+  li:nth-child(2) { --accent: #abe5df; }
+  li:nth-child(3) { --accent: #d6c5f5; }
+  li:nth-child(4) { --accent: #ffdaab; }
+  li a {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
   }
-
-  .home-sections-stack :global(section) {
-    background: rgba(255, 255, 255, 0.96);
-    border: 2.5px dashed #ffc0cb;
-    border-radius: 24px;
-    padding: 1.6rem 1.4rem 1.8rem;
-    box-shadow: 0 8px 22px rgba(200, 130, 160, 0.14);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  .portrait {
     position: relative;
-  }
-
-  @media screen and (min-width: 640px) {
-    .home-sections-stack :global(section) {
-      padding: 2rem 2.2rem 2.2rem;
-    }
-  }
-
-  .home-sections-stack :global(section:hover) {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(240, 120, 180, 0.22);
-    border-color: #f78fb3;
-  }
-
-  /* カード内のタイトル(h2)は上部にぴったり配置し、すぐ下の説明・画像と一体化させる */
-  .home-sections-stack :global(section h2) {
-    margin: 0 0 0.75rem 0;
-    padding: 0.75rem 1.5rem;
-    font-size: 1.4rem;
-    background: linear-gradient(135deg, #fff5f8 0%, #fffafc 100%);
-    border: 2px solid #ffe0e6;
-    border-radius: 9999px;
-    box-shadow: 0 3px 8px rgba(240, 120, 180, 0.15);
-  }
-
-  .home-sections-stack :global(section h2 a) {
-    color: #d36ba6;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .home-sections-stack :global(section h2 a::after) {
-    content: "→";
-    font-size: 1.05rem;
-    color: #f78fb3;
-    transition: transform 0.2s ease;
-  }
-
-  .home-sections-stack :global(section:hover h2 a::after) {
-    transform: translateX(4px);
-  }
-
-  /* カード内の説明文(p)は見出しのすぐ下に近づける */
-  .home-sections-stack :global(section p) {
-    margin: 0 0 1rem 0;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: #7d5b6b;
-  }
-
-  /* カード内の画像は説明文のすぐ下に配置（CLS防止のため width:100% / height:auto） */
-  .home-sections-stack :global(section .image-wrapper) {
-    margin-top: 0.5rem;
-  }
-
-  .home-sections-stack :global(section .section-banner-link) {
     display: block;
-    transition: transform 0.3s ease;
+    flex: none;
+    width: min(80%, 182px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 5px solid white;
+    box-shadow: 0 0 0 3px var(--accent), 0 7px 14px #94517d21;
   }
-
-  .home-sections-stack :global(section .section-banner-link:hover) {
-    transform: scale(1.02);
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 2px dashed var(--accent);
+    border-radius: inherit;
   }
-
-  .home-sections-stack :global(section .image-wrapper img) {
+  #rooms .portrait::before {
+    content: "";
+    position: absolute;
+    top: -5%;
+    left: -4%;
+    width: 34%;
+    aspect-ratio: 78/56;
+    background: url('/assets/home/bow.svg') center / contain no-repeat;
+    transform: rotate(-29deg);
+    z-index: 1;
+  }
+  #rooms li:nth-child(even) .portrait::before {
+    left: 70%;
+    transform: rotate(29deg);
+  }
+  .name {
+    font-weight: 800;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    background: linear-gradient(transparent 78%, var(--accent) 78%);
+  }
+  .summary {
+    display: block;
+    margin-top: 6px;
+    font-size: .9rem;
+    color: #785c6d;
+    text-wrap: balance;
+  }
+  .summary span { display: inline-block; }
+  #content {
+    background: repeating-linear-gradient(90deg, #fff0f5 0 12px, #fff4f8 12px 24px);
+    padding-block: 42px 54px;
+  }
+  #content ul { grid-template-columns: 1fr 1fr; max-width: 920px; }
+  #content a { flex-direction: row; justify-content: center; text-align: left; gap: 24px; }
+  #content .portrait { width: 100px; }
+  #works ul { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; gap: 40px; }
+  #works .portrait {
     width: 100%;
-    height: auto;
-    display: block;
     border-radius: 12px;
-    border: 2px solid #ffe0e6;
-    box-shadow: 0 4px 10px rgba(240, 120, 180, 0.25);
+    aspect-ratio: 1.8;
+    box-shadow: 0 3px 14px #86516a30;
+    transform: rotate(-2deg);
   }
-
-  .home-footer {
-    margin-top: 3.5rem;
-    padding-top: 2rem;
-    border-top: 2px dotted #ffc0cb;
+  #works li:nth-child(2) .portrait { transform: rotate(2deg); }
+  #works .portrait::after {
+    inset: -12px auto auto 34%;
+    width: 32%;
+    height: 22px;
+    background: repeating-linear-gradient(45deg, var(--accent) 0 5px, white 5px 7px);
+    opacity: .8;
+    border: none;
+    border-radius: 0;
+  }
+  li a:hover .name { color: #b6376c; }
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait { transition: translate .2s; }
+    li a:hover .portrait { translate: 0 -5px; }
+  }
+  footer {
     text-align: center;
+    padding: 32px 12px;
+    background: #faeaf1;
   }
-
-  .footer-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 18px;
+  footer p { font-size: .85rem; font-weight: 700; }
+  footer span { display: inline-block; margin-left: .65em; }
+  footer a { display: inline-block; padding: 12px; font-size: .85rem; text-decoration: underline; }
+  @media (max-width: 850px) {
+    ul { grid-template-columns: 1fr 1fr; gap: 36px 14px; max-width: 600px; }
+    #content a { flex-direction: column; text-align: center; gap: 16px; }
+    #works ul { gap: 20px; }
   }
-
-  .footer-links a {
-    color: #a05585;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: bold;
-  }
-
-  .footer-links a:hover {
-    color: #d36ba6;
-    text-decoration: underline;
+  @media (max-width: 639px) {
+    main { padding-top: 60px; }
+    section { padding: 32px 4% 46px; }
+    .home .room-title { margin-bottom: 28px; }
+    .name { font-size: clamp(.93rem, 4.2vw, 1.05rem); }
+    .summary { font-size: .8rem; }
+    #works ul { grid-template-columns: 1fr; gap: 36px; max-width: 310px; }
+    #works a { gap: 12px; }
+    footer span { display: block; margin-left: 0; }
   }
 </style>

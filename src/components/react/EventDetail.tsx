@@ -142,9 +142,9 @@ export const EventDetail: React.FC<EventDetailProps> = ({ eventId, initialEvent,
       )}
 
       {/* Header Info */}
-      <div className="bg-white rounded-3xl shadow-sm border border-pink-100 p-6 md:p-10 mb-8 -mt-16 relative z-10 mx-4 md:mx-8">
+      <div className={`bg-white rounded-3xl shadow-sm border border-pink-100 p-6 md:p-10 mb-8 relative z-10 ${event.coverImageUrl ? "-mt-16 mx-4 md:mx-8" : ""}`}>
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 flex-1">{event.title}</h1>
+          <h1 className="flex-1 min-w-0">{event.title}</h1>
           
           {isOrganizer && (
             <div className="flex space-x-2 flex-shrink-0">

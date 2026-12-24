@@ -4,24 +4,35 @@ import MoreMenu from "./MoreMenu.astro";
 
 interface Props {
   title?: string;
+  showBack?: boolean;
 }
 
-const { title = "おむもふ" } = Astro.props;
+const { title = "おむもふ", showBack = true } = Astro.props;
 ---
 
 <header class="app-bar">
   <div class="app-bar-left">
-    <button class="back-button" onclick="history.back()" aria-label="前のページに戻る">←</button>
-    <a href="/" class="app-title" title={title}>{title}</a>
+    {showBack && (
+      <button
+        type="button"
+        class="back-button"
+        onclick="history.back()"
+        aria-label="前のページに戻る"
+      >
+        ←
+      </button>
+    )}
+    <a href="/" class="app-title" title="おむもふ ホーム">おむもふ</a>
+    {title !== "おむもふ" && <span class="current-room">{title}</span>}
   </div>
 
   <nav class="app-bar-right" aria-label="クイックナビゲーション">
-    <a href="/users" rel="nofollow" class="nav-pill-link" title="おともだち検索">
+    <a href="/users" rel="nofollow" class="nav-pill-link header-search-link" title="おともだち検索">
       <span class="pill-icon" aria-hidden="true">🍼</span>
       <span class="pill-text">さがす</span>
     </a>
 
-    <!-- ログイン状態を表示するコンテナ -->
+    <!-- ログイン状態を表示するコンテナ（SSR・未確定時はログインリンクを表示し幅を予約） -->
     <div id="app-bar-auth-status" class="auth-status-container">
       <a href="/login" rel="nofollow" class="login-btn-link" title="ログイン">
         <span class="pill-icon" aria-hidden="true">🔑</span>
@@ -37,23 +48,19 @@ const { title = "おむもふ" } = Astro.props;
   import { auth } from '../../lib/firebaseAuth';
   import { onAuthStateChanged } from 'firebase/auth';
 
-  const authContainer = document.getElementById('app-bar-auth-status')!;
+  const authContainer = document.getElementById('app-bar-auth-status');
 
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      const displayName = user.displayName || 'おともだち';
+  const syncMenuAuthState = (isLoggedIn: boolean) => {
+    document.querySelectorAll<HTMLElement>('[data-menu-guest-only]').forEach((el) => {
+      el.hidden = isLoggedIn;
+    });
+    document.querySelectorAll<HTMLElement>('[data-menu-user-only]').forEach((el) => {
+      el.hidden = !isLoggedIn;
+    });
+  };
 
-      authContainer.innerHTML = `
-        <a href="/chat" rel="nofollow" class="nav-pill-link chat-pill-link" title="おともだちチャット">
-          <span class="pill-icon" aria-hidden="true">💬</span>
-          <span class="pill-text">チャット</span>
-        </a>
-        <a href="/mypage" rel="nofollow" class="login-btn-link" title="${displayName}のマイページ">
-          <span class="pill-icon" aria-hidden="true">🧸</span>
-          <span class="pill-text">マイページ</span>
-        </a>
-      `;
-    } else {
+  const renderLoggedOut = () => {
+    if (authContainer) {
       authContainer.innerHTML = `
         <a href="/login" rel="nofollow" class="login-btn-link" title="ログイン">
           <span class="pill-icon" aria-hidden="true">🔑</span>
@@ -61,7 +68,38 @@ const { title = "おむもふ" } = Astro.props;
         </a>
       `;
     }
-  });
+    syncMenuAuthState(false);
+  };
+
+  const renderLoggedIn = () => {
+    if (authContainer) {
+      authContainer.innerHTML = `
+        <a href="/chat" rel="nofollow" class="nav-pill-link chat-pill-link" title="おともだちチャット">
+          <span class="pill-icon" aria-hidden="true">💬</span>
+          <span class="pill-text">チャット</span>
+        </a>
+        <a href="/mypage" rel="nofollow" class="login-btn-link header-mypage-link" title="マイページ">
+          <span class="pill-icon" aria-hidden="true">🧸</span>
+          <span class="pill-text">マイページ</span>
+        </a>
+      `;
+    }
+    syncMenuAuthState(true);
+  };
+
+  onAuthStateChanged(
+    auth,
+    (user) => {
+      if (user) {
+        renderLoggedIn();
+      } else {
+        renderLoggedOut();
+      }
+    },
+    () => {
+      renderLoggedOut();
+    }
+  );
 </script>
 
 <style>
@@ -75,11 +113,11 @@ const { title = "おむもふ" } = Astro.props;
     justify-content: space-between;
     gap: 8px;
     height: 60px;
-    padding: 0 12px;
-    background-color: rgba(255, 252, 254, 0.92);
+    padding: 0 10px;
+    background: #fffafbfa;
+    font-family: var(--rounded);
     backdrop-filter: blur(10px);
-    border-bottom: 2px dotted #ffc0cb;
-    box-shadow: 0 2px 12px rgba(240, 120, 180, 0.08);
+    box-shadow: 0 2px 12px #87416512;
     z-index: 1000;
     box-sizing: border-box;
   }
@@ -87,7 +125,7 @@ const { title = "おむもふ" } = Astro.props;
   @media screen and (min-width: 640px) {
     .app-bar {
       height: 64px;
-      padding: 0 20px;
+      padding: 0 max(4%, (100% - 1380px) / 2);
       gap: 14px;
     }
   }
@@ -95,61 +133,98 @@ const { title = "おむもふ" } = Astro.props;
   .app-bar-left {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
     flex: 1 1 auto;
     overflow: hidden;
   }
 
   .back-button {
-    width: 34px;
-    height: 34px;
-    font-size: 1.05rem;
-    background: #fffafc;
-    border: 1.5px dashed #ffc0cb;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: transparent;
+    border: 0;
     cursor: pointer;
-    color: #a05585;
+    color: #7c2656;
     padding: 0;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: all 0.2s ease;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   .back-button:hover {
-    background-color: #ffe0e6;
-    transform: translateX(-2px);
+    background-color: #ffe4ee;
+    border-color: #c75b8c;
+  }
+
+  .back-button:focus-visible {
+    outline: 3px solid #9e2a6b;
+    outline-offset: 2px;
   }
 
   .app-title {
-    font-size: 1.05rem;
-    font-weight: bold;
-    color: #d36ba6;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    gap: 4px;
+    font: 400 1.2rem/1.3 var(--hand);
+    color: var(--brand);
+    -webkit-text-stroke: 1px;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    line-height: 1.3;
-    font-family: 'HachiMaruPop', 'M PLUS Rounded 1c', sans-serif;
+    border-radius: 8px;
   }
-
-  @media screen and (min-width: 640px) {
-    .app-title {
-      font-size: 1.25rem;
+  .app-title::before {
+    content: "";
+    width: 30px;
+    height: 38px;
+    background: url('/assets/home/bear.svg') center / contain no-repeat;
+  }
+  .current-room { display: none; }
+  @media (min-width: 640px) {
+    .app-title { gap: 8px; font-size: 1.6rem; }
+    .app-title::before { width: 40px; }
+  }
+  @media (min-width: 900px) {
+    .current-room {
+      display: block;
+      border-left: 2px dotted var(--stitch);
+      padding-left: 16px;
+      color: var(--plum);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+  }
+  @media (max-width: 360px) {
+    .app-bar, .app-bar-left, .app-bar-right { gap: 2px; }
+    .app-bar { padding-inline: 4px; }
+    .app-title { font-size: 1rem; }
+    .app-title::before { width: 23px; }
   }
 
   .app-title:hover {
-    color: #8cc63f;
+    color: #7c2656;
+  }
+
+  .app-title:focus-visible {
+    outline: 3px solid #9e2a6b;
+    outline-offset: 2px;
   }
 
   .app-bar-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
@@ -162,7 +237,9 @@ const { title = "おむもふ" } = Astro.props;
   .auth-status-container {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
   }
 
   @media screen and (min-width: 640px) {
@@ -176,40 +253,31 @@ const { title = "おむもふ" } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
     text-decoration: none;
-    font-weight: bold;
-    font-size: 0.78rem;
-    padding: 6px 10px;
+    font-weight: 800;
+    font-size: 0.84rem;
     border-radius: 9999px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     white-space: nowrap;
     line-height: 1.2;
+    box-sizing: border-box;
   }
 
-  :global(.nav-pill-link) {
-    color: #d36ba6;
-    border: 1.5px dashed #ffc0cb;
-    background: #fffafc;
+  :global(.nav-pill-link), :global(.login-btn-link) {
+    color: var(--plum);
+    border: none;
   }
+  :global(.login-btn-link) { background: var(--blush); }
+  :global(.nav-pill-link:hover), :global(.login-btn-link:hover) { background: #ffdae6; }
 
-  :global(.nav-pill-link:hover) {
-    background-color: #ffe0e6;
-    border-color: #f78fb3;
-    transform: translateY(-1px);
-  }
-
-  :global(.login-btn-link) {
-    color: #6ca329;
-    border: 1.5px dashed #b5f57c;
-    background: #eef9e6;
-  }
-
-  :global(.login-btn-link:hover) {
-    background-color: #e2f5d3;
-    border-color: #8cc63f;
-    color: #5a8c1f;
-    transform: translateY(-1px);
+  :global(.nav-pill-link:focus-visible),
+  :global(.login-btn-link:focus-visible) {
+    outline: 3px solid #9e2a6b;
+    outline-offset: 2px;
   }
 
   :global(.pill-icon) {
@@ -221,28 +289,15 @@ const { title = "おむもふ" } = Astro.props;
     :global(.nav-pill-link),
     :global(.login-btn-link) {
       font-size: 0.88rem;
-      padding: 6px 14px;
-      gap: 5px;
+      padding: 0 14px;
     }
   }
 
-  /* 画面幅が狭いスマホ（480px以下）ではボタンの文字をコンパクトにし、さらに狭い場合（380px以下）はアイコンのみにしてタイトル潰れを完全防止 */
-  @media screen and (max-width: 480px) {
-    :global(.nav-pill-link),
-    :global(.login-btn-link) {
-      padding: 5px 8px;
-      font-size: 0.72rem;
-    }
-  }
-
-  @media screen and (max-width: 390px) {
-    :global(.nav-pill-link .pill-text) {
-      display: none;
-    }
-    :global(.nav-pill-link) {
-      width: 34px;
-      height: 34px;
-      padding: 0;
+  /* 狭い幅（640px未満）では検索とマイページは☰メニュー内に集約し、ログイン／チャットは文字付きで44px操作域を確保 */
+  @media screen and (max-width: 639px) {
+    :global(.header-search-link),
+    :global(.header-mypage-link) {
+      display: none !important;
     }
   }
 </style>

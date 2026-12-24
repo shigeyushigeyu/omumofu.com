@@ -2,309 +2,695 @@
 // src/pages/literature.astro
 import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
+import "../styles/common.css";
+
+import { BUSINESSWOMAN_STORY, LITERATURE_SHELVES } from "../data/literatureThemes";
+import { LiteraturePortalInteractive } from "../components/react/literature/LiteraturePortalInteractive";
 
 const pageTitle = "おむつ文庫";
-const pageDescription = "おむもふのおむつ文庫です。ABDL（Adult Baby / Diaper Lover）愛好家やリトルのための創作小説・短編物語・実話体験談など、おむつに包まれる安心感やときめきを描いた作品を公開しています。";
-
-const bunkoSections: Array<{
-  icon: string;
-  title: string;
-  description: string;
-  stories: Array<{ title: string; link?: string }>;
-  bgColor: string;
-}> = [
-  {
-    icon: "🧸",
-    title: "おむもふひとくち物語",
-    description: "ちいさくて可愛い短編小説の宝箱。読み切りで気軽に楽しめる、夢と優しさが詰まった物語たち。",
-    stories: [
-      { title: "おむつ後輩さんの物語", link: "/literature/businesswoman" },
-      { title: "新作準備中です" },
-    ],
-    bgColor: "#ffe4e1"
-  },
-  {
-    icon: "🌙",
-    title: "おむもふ夢綴り",
-    description: "長く続く連載作品のページ。ゆらゆら揺れる夢のような物語が、少しずつ綴られていくよ。",
-    stories: [
-      { title: "連載作品を準備中です" }
-    ],
-    bgColor: "#e0f0ff"
-  },
-  {
-    icon: "🕊️",
-    title: "おむもふ詩集",
-    description: "ふわふわと舞う言葉たちの庭。リズムと感情が織りなす、やさしい詩とポエムの世界。",
-    stories: [
-      { title: "詩集を準備中です" }
-    ],
-    bgColor: "#e6ffed"
-  },
-  {
-    icon: "💌",
-    title: "おむもふ思い出綴",
-    description: "あたたかくてほっこりする実話体験の記録。読者と作家の心がつながる、やわらかな記憶のページ。",
-    stories: [
-      { title: "体験談を準備中です" }
-    ],
-    bgColor: "#fffacd"
-  },
-  {
-    icon: "☁️",
-    title: "おむもふ夢空想",
-    description: "とろけるような妄想やファンタジーが広がる場所。自由に空想の翼を広げて、あなただけの夢を描いてね。",
-    stories: [
-      { title: "新作ファンタジーを準備中です" }
-    ],
-    bgColor: "#f3e8ff"
-  }
-];
+const pageDescription =
+  "おむもふのおむつ文庫です。ABDL（Adult Baby / Diaper Lover）愛好家やリトルのための創作小説・短編物語・実話体験談など、おむつに包まれる安心感やときめきを描いた作品をシリーズ（書棚）ごとに公開しています。";
 ---
 
 <Layout
   title={pageTitle}
   description={pageDescription}
   image="/assets/images/literature.webp"
+  dateModified={BUSINESSWOMAN_STORY.publishedAt}
   breadcrumbs={[
     { name: "おむもふ", url: "/" },
-    { name: "おむつ文庫", url: "/literature" }
+    { name: "おむつ文庫", url: "/literature" },
   ]}
 >
   <AppBar title="おむつ文庫" />
 
-  <main class="bunko-container">
-    <nav class="breadcrumb-nav" aria-label="パンくずリスト">
-      <a href="/">おむもふ</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">おむつ文庫</span>
-    </nav>
+  <!-- ヒーローヘッダー（おむつ画廊と統一） -->
+  <header class="literature-hero">
+    <h1 class="room-title">おむつ文庫</h1>
+    <p>
+      寝る前のひとときに、短いお話をひとつ。<br />気になる書棚や作品を開いて、挿絵と一緒にゆっくり読んでみてね。<br />
+      <small style="color: #984763; font-size: 0.9em; font-weight: bold; display: block; margin-top: 8px;">
+        ※当サイトはR18（成人向け）のコンテンツを含みます。18歳未満の方のアクセスおよび閲覧は固くお断りいたします。
+      </small>
+    </p>
 
-    <header class="page-header">
-      <h1 class="title-text">
-        <span class="icon">🍼</span> おむつ文庫
-      </h1>
-      <p class="subtitle">
-        ふわふわで、やさしい時間が流れる、ABDL・リトルの物語のお部屋📖
-      </p>
-    </header>
+    <div class="gallery-update-info">
+      <time datetime={BUSINESSWOMAN_STORY.publishedAt} class="update-date">
+        2026/12/18更新
+      </time>
+      <span class="update-detail">
+        ひとくち物語「{BUSINESSWOMAN_STORY.title}」（全{BUSINESSWOMAN_STORY.chapterCount}章）
+      </span>
+    </div>
 
-    {bunkoSections.map(section => (
-      <section class="bunko-section" style={`--section-bg: ${section.bgColor};`}>
-        <header class="section-header">
-          <div class="icon">{section.icon}</div>
-          <h2>{section.title}</h2>
-        </header>
-        <p class="description">{section.description}</p>
-        
-        <ul class="story-list">
-          {section.stories.map(story => (
-            <li>
-              {story.link ? (
-                <a href={story.link}>
-                  <span class="book-icon" aria-hidden="true">📖</span>
-                  <span>{story.title}</span>
-                </a>
-              ) : (
-                <div class="story-coming-soon" aria-disabled="true">
-                  <span class="book-icon" aria-hidden="true">🍼</span>
-                  <span>{story.title}</span>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <div class="stats-pills">
+      <span class="pill">📚 {LITERATURE_SHELVES.length}つの書棚・挿絵つき物語を公開中</span>
+      <span class="pill pill-hint">♡ ログインなしでも「いいね」OK・ログインで感想コメントも書けるよ</span>
+    </div>
+  </header>
 
-    <footer class="page-footer">
-      <p>おむもふ | ABDL総合コミュニティ 💖</p>
-    </footer>
+  <!-- 書棚（テーマ）＆ピックアップ作品メインコンテナ -->
+  <main class="literature-portal-container">
+    <LiteraturePortalInteractive
+      featuredStoryId={BUSINESSWOMAN_STORY.id}
+      client:load
+    />
+
+    <!-- 画廊・シネマへの相互案内フッターリンク -->
+    <div class="literature-footer-actions">
+      <a href="/gallery" class="to-sister-link">
+        <span>🖼️</span>
+        <span>おむつ画廊（テーマ別アルバム）も見てみる</span>
+        <span>→</span>
+      </a>
+      <a href="/cinema" class="to-sister-link">
+        <span>🎬</span>
+        <span>おむつシネマ（ショート動画）も見てみる</span>
+        <span>→</span>
+      </a>
+    </div>
   </main>
 </Layout>
 
-<style>
-  .bunko-container {
-    max-width: 900px;
-    margin: 84px auto 48px;
-    padding: 1.5rem 1rem;
-    box-sizing: border-box;
+<style is:global>
+  .literature-portal-container {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    padding: 0 20px;
   }
 
-  @media (min-width: 640px) {
-    .bunko-container {
-      padding: 2rem 1.5rem;
-    }
+  /* 更新情報バッジ（おむつ画廊と共通） */
+  .literature-hero .gallery-update-info {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 18px;
+    padding: 10px 22px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(78, 172, 153, 0.3);
+    border-radius: 16px;
+    color: #4a3e3d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .literature-hero .gallery-update-info .update-date {
+    font-weight: 800;
+    color: var(--teal);
+    font-size: 0.9rem;
+  }
+  .literature-hero .gallery-update-info .update-detail {
+    font-weight: 700;
   }
 
-  .breadcrumb-nav {
+  /* ステータスピル（画廊アルバム＆シネマと共通） */
+  .literature-hero .stats-pills {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .literature-hero .stats-pills .pill {
+    background-color: white;
+    color: #6a5a55;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+  }
+  .literature-hero .stats-pills .pill-hint {
+    background-color: #fff5f9;
+    color: var(--plum);
+    border-color: #f7d5e3;
+    font-size: 0.85rem;
+  }
+
+  /* 最新のお話ピックアップカード（画廊の .latest-image-section と統一） */
+  .latest-story-section {
+    max-width: 640px;
+    margin: 0 auto 44px;
+    padding: 22px 22px 24px;
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .latest-story-section h2 {
+    margin: 0 0 16px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #4a3e3d;
+  }
+
+  .featured-story-cover-link {
+    display: inline-block;
+    max-width: 100%;
+    text-decoration: none;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .featured-story-cover-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(136, 69, 99, 0.14);
+  }
+  .featured-story-frame {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    min-width: 240px;
+    min-height: 220px;
+    background-color: #f7f3f0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-story-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(460px, 64vh);
+    margin: 0 auto;
+    border-radius: 16px;
+    transition: opacity 0.35s ease, transform 0.5s ease;
+  }
+  .featured-story-cover-link:hover .featured-story-img {
+    transform: scale(1.03);
+  }
+  .featured-story-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(20, 14, 18, 0.62);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .featured-story-meta {
+    margin: 16px auto 0;
+    max-width: 540px;
+  }
+  .featured-story-shelf {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--teal);
+    background: #effaf7;
+    border: 1px solid rgba(156, 218, 205, 0.55);
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .featured-story-name {
+    margin: 0 0 8px;
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #4a3e3d;
+  }
+  .featured-story-name a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .featured-story-name a:hover {
+    color: var(--rose);
+  }
+  .featured-story-desc {
+    margin: 0 0 12px;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: #7a6e6b;
+  }
+  .featured-story-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .featured-tag-chip {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #88546d;
+    background: #fff4f8;
+    border: 1px solid #f7dce7;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .latest-story-section .featured-actions-row {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .latest-story-section .featured-like-btn,
+  .latest-story-section .featured-comment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .latest-story-section .featured-like-btn {
+    border: 1.5px solid #f3bfd2;
+    background: #fff8fb;
+    color: #7c5265;
+  }
+  .latest-story-section .featured-like-btn:hover:not(:disabled) {
+    border-color: #e45586;
+    color: #d9346c;
+    background: #ffecf3;
+  }
+  .latest-story-section .featured-like-btn.is-liked {
+    background: #ffe2ee;
+    border-color: #e45586;
+    color: #d9346c;
+  }
+  .latest-story-section .featured-like-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .latest-story-section .featured-comment-btn {
+    border: 1.5px solid var(--mint-line, #9cdacd);
+    background: #f5fcf9;
+    color: var(--teal, #276c64);
+  }
+  .latest-story-section .featured-comment-btn:hover {
+    background: #e2f8f3;
+  }
+  .latest-story-section .featured-badge {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+  }
+  .latest-story-section .featured-like-btn.is-liked .featured-badge {
+    background: rgba(217, 52, 108, 0.14);
+  }
+  .latest-story-section .featured-album-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: var(--action);
+    box-shadow: 0 3px #ac345e, 0 6px 14px rgba(190, 82, 131, 0.22);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .latest-story-section .featured-album-link:hover {
+    background: var(--rose);
+    transform: translateY(-1px);
+  }
+
+  @keyframes featuredHeartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  .featured-heart-pop {
+    animation: featuredHeartPop 0.28s ease-out;
+  }
+
+  /* 一覧セクション見出し（おむつシネマと共通トーン） */
+  .literature-list-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0 4px;
+  }
+  .literature-list-heading h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #4a3e3d;
+    text-align: left;
+  }
+  .literature-count-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #7a6e6b;
+  }
+
+  /* 書棚（テーマ）カードグリッド（おむつ画廊の .theme-grid / .theme-card と完全統一） */
+  .literature-portal-container .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 30px;
+  }
+
+  .literature-portal-container .theme-card {
+    background-color: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease;
+  }
+  .literature-portal-container .theme-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+  }
+  .literature-portal-container .theme-card.is-coming-soon:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+  }
+
+  .literature-portal-container .theme-cover-wrapper {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    background-color: #f7f3f0;
+    overflow: hidden;
+  }
+  .literature-portal-container .theme-cover-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .literature-portal-container .theme-cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.5s ease;
+  }
+  .literature-portal-container .theme-card:hover .theme-cover-image {
+    transform: scale(1.05);
+  }
+
+  /* 右上バッジ（画廊の .image-count-badge と統一） */
+  .literature-portal-container .image-count-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    pointer-events: none;
+  }
+  .literature-portal-container .image-count-badge.is-muted {
+    background: rgba(120, 92, 108, 0.68);
+  }
+
+  /* カバー画像下部の常時表示リアクションバー（画廊＆シネマと統一） */
+  .literature-portal-container .gallery-card-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(
+      to top,
+      rgba(20, 14, 18, 0.78) 0%,
+      rgba(20, 14, 18, 0.36) 65%,
+      rgba(20, 14, 18, 0) 100%
+    );
+    color: white;
+    padding: 24px 12px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .literature-portal-container .gallery-card-illust-btn,
+  .literature-portal-container .gallery-card-like-btn,
+  .literature-portal-container .gallery-card-comment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(25, 18, 22, 0.55);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .literature-portal-container .gallery-card-illust-btn:hover,
+  .literature-portal-container .gallery-card-like-btn:hover:not(:disabled),
+  .literature-portal-container .gallery-card-comment-btn:hover {
+    background: rgba(40, 26, 34, 0.8);
+    transform: scale(1.04);
+  }
+  .literature-portal-container .gallery-card-like-btn.is-liked {
+    background: rgba(228, 72, 126, 0.9);
+    border-color: rgba(255, 214, 229, 0.7);
+  }
+  .literature-portal-container .gallery-card-like-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .literature-portal-container .gallery-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @keyframes cardHeartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  .card-heart-pop {
+    animation: cardHeartPop 0.28s ease-out;
+  }
+
+  /* 準備中書棚のパステルカバー */
+  .coming-soon-cover {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.88), transparent 58%),
+      linear-gradient(145deg, var(--shelf-accent, #ffe8ef) 0%, #faf4f6 100%);
+  }
+  .coming-soon-emoji {
+    font-size: 3.2rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 12px rgba(136, 69, 99, 0.12));
+    transition: transform 0.35s ease;
+  }
+  .literature-portal-container .theme-card:hover .coming-soon-emoji {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .coming-soon-sub {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #886c79;
+    background: rgba(255, 255, 255, 0.78);
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(136, 69, 99, 0.1);
+  }
+
+  /* カードボディ（画廊と完全統一） */
+  .literature-portal-container .theme-card-body {
+    padding: 25px 25px 28px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  .literature-portal-container .theme-card-title {
+    margin: 0 0 10px;
+    font-size: clamp(1.15rem, 1.8vw, 1.28rem);
+    color: #4a3e3d;
+    font-weight: 800;
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9rem;
-    color: #7d5b6b;
-    margin-bottom: 1rem;
-  }
-
-  .breadcrumb-nav a {
-    color: #d36ba6;
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  .breadcrumb-nav a:hover {
-    text-decoration: underline;
-  }
-  
-  .page-header {
-    text-align: center;
-    margin-bottom: 3rem;
-    padding: 2rem;
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(212, 175, 175, 0.1);
-    border: 3px dashed #ffc0cb;
-  }
-
-  .title-text {
-    font-size: 2.5rem;
-    color: #d36ba6;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.8rem;
-    text-shadow: 2px 2px 0 #ffe4e1;
-  }
-
-  .title-text .icon {
-    font-size: 2.8rem;
-    display: inline-block;
-    animation: wiggle 2.5s infinite;
-  }
-
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-8deg); }
-    75% { transform: rotate(8deg); }
-  }
-
-  .subtitle {
-    font-size: 1.05rem;
-    color: #7d5b6b;
-    margin-top: 0.75rem;
-    margin-bottom: 0;
-  }
-
-  .bunko-section {
-    background-color: #ffffff;
-    border-radius: 20px;
-    padding: 1.8rem 2rem;
-    margin-bottom: 2.5rem;
-    box-shadow: 0 8px 20px rgba(212, 175, 175, 0.18);
-    border: 2.5px dashed #ffc0cb;
-    border-top: 10px solid var(--section-bg);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .bunko-section:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(212, 175, 175, 0.28);
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 1rem;
-    border-bottom: 2px dotted #f0d0d0;
-    padding-bottom: 0.8rem;
-  }
-
-  .section-header .icon {
-    font-size: 2.2rem;
-    line-height: 1;
-    transform: rotate(-10deg);
-  }
-
-  .section-header h2 {
-    color: #a05585;
-    font-size: 1.5rem;
-    margin: 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .description {
-    font-size: 0.98rem;
-    margin-bottom: 1.5rem;
-    padding-left: 1rem;
-    border-left: 4px solid var(--section-bg);
     text-align: left;
   }
+  .literature-portal-container .theme-card-desc {
+    font-size: 0.94rem;
+    color: #7a6e6b;
+    line-height: 1.65;
+    margin: 0 0 18px;
+    text-align: left;
+    flex-grow: 1;
+  }
 
-  .story-list {
+  /* 書棚内の収録作品リスト */
+  .shelf-story-links {
     list-style: none;
     padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
+    margin: 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-
-  .story-list li a {
-    background-color: var(--section-bg);
-    padding: 0.85rem 1.2rem;
-    border-radius: 12px;
-    color: #5c524e;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
+  .shelf-story-pill {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: #fff6f9;
+    border: 1px solid #f7dce7;
+    color: #543e49;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .shelf-story-pill:hover {
+    background: #ffe9f1;
+    border-color: #ebaec6;
+    color: var(--rose);
+  }
+  .shelf-story-pill-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shelf-story-pill-chapters {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--plum);
+    background: #ffffff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #f4d4e1;
+    flex-shrink: 0;
   }
 
-  .story-list li a:hover {
-    transform: scale(1.03);
-    background-color: #ffffff;
-    color: #d36ba6;
-    border: 2px solid var(--section-bg);
+  .shelf-coming-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    background: #faf6f8;
+    border: 1.5px dashed #e5cfd8;
+    color: #9b8590;
+    font-size: 0.86rem;
+    font-weight: 700;
   }
 
-  .book-icon {
-    font-size: 1.2rem;
+  /* カード下部のアクションリンク（画廊の .theme-card-action と統一） */
+  .literature-portal-container .theme-card-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--teal);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .literature-portal-container .theme-card-action.is-disabled {
+    color: #a8949d;
+    font-size: 0.88rem;
+  }
+  .literature-portal-container .arrow-icon {
     transition: transform 0.3s ease;
   }
-
-  .story-list li a:hover .book-icon {
-    transform: rotate(15deg);
+  .literature-portal-container .theme-card:hover .arrow-icon {
+    transform: translateX(6px);
   }
 
-  .story-coming-soon {
-    background-color: rgba(255, 255, 255, 0.75);
-    border: 1.5px dashed #e2c6d4;
-    padding: 0.85rem 1.2rem;
-    border-radius: 12px;
-    color: #9e8892;
-    font-weight: 700;
-    font-size: 0.92rem;
+  /* スケルトンシマーローダー（画廊と共通） */
+  .skeleton-shimmer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f2ece9 25%, #e8deda 50%, #f2ece9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite linear;
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* フッター相互案内リンク（画廊＆シネマと共通） */
+  .literature-footer-actions {
     display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 60px 0 80px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.06);
+    padding-top: 40px;
+  }
+  .to-sister-link {
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.96rem;
+    background-color: white;
+    padding: 12px 26px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(78, 172, 153, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: all 0.25s ease;
+  }
+  .to-sister-link:hover {
+    background-color: var(--teal);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(78, 172, 153, 0.2);
   }
 
-  .page-footer {
-    text-align: center;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 2px dashed #ffc0cb;
-  }
-
-  .page-footer p {
-    color: #d36ba6;
-    font-weight: bold;
+  @media (max-width: 768px) {
+    .literature-portal-container .theme-grid {
+      gap: 20px;
+    }
+    .literature-portal-container .theme-card-body {
+      padding: 20px;
+    }
+    .literature-portal-container .theme-cover-wrapper {
+      height: 200px;
+    }
   }
 </style>

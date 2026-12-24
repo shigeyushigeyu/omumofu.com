@@ -30,8 +30,7 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
     </nav>
 
     <header class="little-header">
-      <div class="badge-pill">🧸 もう一人のわたしをさがそう</div>
-      <h1>きみはどんなリトルちゃん？</h1>
+      <h1 class="room-title">リトルについて</h1>
       <p>
         おむもふコミュニティの素敵なおともだち「リトル」について紹介するね。<br />
         いつもの自分とはちょっと違う、ふわふわで自由な自分を見つけにいこうよ🍼✨
@@ -96,32 +95,7 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
   .little-guide-container {
     max-width: 860px;
     margin: 84px auto 48px;
-    background-color: rgba(255, 255, 255, 0.95);
     padding: 32px 28px;
-    border-radius: 24px;
-    box-shadow: 0 8px 24px rgba(180, 120, 140, 0.12);
-    border: 3px dashed #ffc0cb;
-    box-sizing: border-box;
-  }
-
-  .breadcrumb-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.9rem;
-    color: #7d5b6b;
-    margin-bottom: 1rem;
-  }
-
-  .breadcrumb-nav a {
-    color: #d36ba6;
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  .breadcrumb-nav a:hover {
-    text-decoration: underline;
   }
 
   .little-header {
@@ -129,44 +103,12 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
     margin-bottom: 2rem;
   }
 
-  .badge-pill {
-    display: inline-block;
-    background: #fffafc;
-    color: #d36ba6;
-    border: 2px dashed #ffc0cb;
-    border-radius: 9999px;
-    padding: 4px 16px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    margin-bottom: 0.6rem;
-  }
-
-  h1 {
-    color: #d36ba6;
-    text-align: center;
-    font-size: 2.2rem;
-    font-weight: 700;
-    text-shadow: 2px 2px 4px #fff;
-    margin: 0 0 16px 0;
-  }
-
-  .guide-section {
-    margin-bottom: 2.8rem;
-  }
-
+  .guide-section { margin: 2.5rem 0; }
   h2 {
-    background: linear-gradient(135deg, #fff5f8 0%, #fffef2 100%);
-    color: #d36ba6;
-    font-size: 1.5rem;
-    text-align: center;
-    padding: 14px 20px;
-    border-radius: 9999px;
-    margin-top: 32px;
     margin-bottom: 24px;
-    border: 2px solid #ffe0e6;
-    box-shadow: 0 4px 10px rgba(240, 120, 180, 0.15);
+    font: 700 1.4rem/1.6 var(--hand);
+    text-wrap: balance;
   }
-
   h3 {
     color: #a05585;
     font-size: 1.25rem;
@@ -178,12 +120,12 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
 
   .little-card-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 16px;
   }
 
   .little-card {
-    background-color: #fffafc;
+    background-color: white;
     border: 2px solid #ffe0e6;
     border-radius: 16px;
     padding: 18px;
@@ -204,7 +146,7 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
 
   .little-card .name {
     font-weight: 700;
-    color: #d36ba6;
+    color: var(--rose);
     font-size: 1.05rem;
   }
 
@@ -221,16 +163,16 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 14px;
   }
 
   .element-list li {
-    background-color: #fafffa;
+    background-color: #f4fffb;
     border-radius: 14px;
     padding: 14px 18px;
     border: 1.5px solid #d8f5b8;
-    border-left: 6px solid #8cc63f;
+    border-left: 6px solid var(--teal);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -261,7 +203,7 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
   }
 
   .explanation-box strong {
-    color: #d36ba6;
+    color: var(--rose);
     display: inline-block;
     margin-bottom: 6px;
     font-size: 1.08rem;
@@ -276,7 +218,7 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
 
   .little-footer p {
     font-size: 1.1rem;
-    color: #d36ba6;
+    color: var(--rose);
     font-weight: bold;
     margin-bottom: 1.2rem;
   }
@@ -300,19 +242,19 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
   }
 
   .btn-green {
-    background: #eef9e6;
+    background: var(--mint);
     color: #6ca329;
-    border: 2px dashed #b5f57c;
+    border: 2px dashed var(--mint-line);
   }
 
   .btn-green:hover {
-    background: #e2f5d3;
+    background: #cdf1e9;
     transform: translateY(-2px);
   }
 
   .btn-pink {
     background: #fffafc;
-    color: #d36ba6;
+    color: var(--rose);
     border: 2px dashed #ffc0cb;
   }
 
@@ -324,9 +266,6 @@ const pageDescription = "ABDL・おむもふコミュニティの「リトル」
   @media (max-width: 480px) {
     .little-guide-container {
       padding: 20px 16px;
-    }
-    h1 {
-      font-size: 1.75rem;
     }
     h2 {
       font-size: 1.25rem;

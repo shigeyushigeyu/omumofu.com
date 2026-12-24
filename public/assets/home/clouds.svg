@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 274">
+  <defs>
+    <path id="star" d="M0-13Q2-16 5-5L15-3Q17-1 9 5L10 15Q9 17 0 11Q-11 17-10 15L-9 5Q-17-1-15-3L-5-5Z" fill="#ffdf9b" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+    <path id="heart" d="M0 12C-28-5-7-17 0-6 7-17 28-5 0 12Z" fill="#ffb9d1" stroke="white" stroke-width="2.5"/>
+  </defs>
+  <path d="M0 96C80 36 173 168 244 95S104 65 224 135M1120 96C1000 186 953 20 912 72S1015 82 885 129" fill="none" stroke="white" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <use href="#star" transform="translate(90 88) rotate(-13)"/>
+  <use href="#heart" transform="translate(241 96) rotate(15) scale(.8)"/>
+  <use href="#heart" transform="translate(1004 103) rotate(15)"/>
+  <use href="#star" transform="translate(877 133) rotate(14) scale(.75)"/>
+  <path fill="white" opacity=".65" d="M0 176Q45 138 105 176Q158 120 226 190Q290 156 362 207Q438 154 529 212Q607 159 681 211Q758 147 829 198Q880 130 955 176Q1009 124 1060 157Q1090 150 1120 176V274H0Z"/>
+  <path fill="#fffbfb" d="M0 194Q56 152 122 203Q165 175 208 211Q274 167 335 227Q393 181 449 221Q524 175 590 228Q653 180 719 214Q770 166 844 217Q930 154 983 201Q1017 172 1067 195Q1094 174 1120 194V274H0Z"/>
+</svg>

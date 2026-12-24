@@ -1,162 +1,123 @@
 ---
-// src/pages/login.astro
 import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
-import '../styles/common.css';
 ---
 
 <Layout title="ログイン" noindex={true}>
   <AppBar />
   <main class="login-container">
-    <div class="login-card">
+    <section class="login-card" aria-labelledby="login-title">
       <h1 id="login-title">おむもふログイン 🍼</h1>
-      <p id="login-desc">ログインすると、マイページ設定やおともだちチャット・掲示板・タイムラインが使えるようになるよ🧸</p>
-      
-      <!-- ログイン前の表示 -->
-      <div id="logged-out-state">
-        <button id="google-login-btn" class="login-action-btn google-btn">
-          Googleアカウントでログイン
-        </button>
-      </div>
-
-      <!-- ログイン後の表示 -->
-      <div id="logged-in-state" style="display: none;">
-        <div class="user-profile">
-          <h2 id="user-name">ようこそ、おともだち！</h2>
-        </div>
-        <button id="logout-btn" class="login-action-btn logout-btn">
-          ログアウト
-        </button>
-        <div style="margin-top: 20px;">
-          <a href="/mypage" class="back-link">マイページへ移動する</a>
-        </div>
-      </div>
-      
-      <p id="error-message" class="error-text" style="display: none;"></p>
-    </div>
+      <p id="login-desc">ログインすると、<span>マイページ設定や</span><span>おともだちチャット・掲示板・</span><span>タイムライン</span>が使えるようになるよ🧸</p>
+      <button id="google-login-btn" type="button" disabled>Googleアカウントでログイン</button>
+      <p id="login-status" role="status"></p>
+      <p id="error-message" role="alert"></p>
+    </section>
   </main>
 </Layout>
 
 <script>
   import { auth, googleProvider } from '../lib/firebaseAuth';
-  import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+  import { onAuthStateChanged, signInWithPopup } from 'firebase/auth';
 
-  const loggedOutState = document.getElementById('logged-out-state')!;
-  const loggedInState = document.getElementById('logged-in-state')!;
-  const googleLoginBtn = document.getElementById('google-login-btn')!;
-  const logoutBtn = document.getElementById('logout-btn')!;
-
-  const userName = document.getElementById('user-name')!;
+  const loginButton = document.getElementById('google-login-btn') as HTMLButtonElement;
+  const status = document.getElementById('login-status')!;
   const errorMessage = document.getElementById('error-message')!;
-  const loginTitle = document.getElementById('login-title')!;
-  const loginDesc = document.getElementById('login-desc')!;
 
-  // ログイン状態の監視
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      // ログイン中ならプロフィールページへリダイレクト
-      window.location.href = '/mypage';
-    } else {
-      // 未ログイン
-      loggedOutState.style.display = 'block';
-      loggedInState.style.display = 'none';
-      loginTitle.textContent = 'おむもふログイン 🍼';
-      loginDesc.textContent = 'ログインすると、マイページ設定やおともだちチャット・掲示板・タイムラインが使えるようになるよ🧸';
+  function getReturnUrl() {
+    const next = new URLSearchParams(location.search).get('next');
+    if (next?.startsWith('/') && !next.startsWith('//')) {
+      try {
+        const url = new URL(next, location.origin);
+        if (url.origin === location.origin && !/^\/login\/?$/.test(url.pathname)) {
+          return url.href;
+        }
+      } catch {
+        // 無効な戻り先は無視してマイページを開く。
+      }
+    }
+    return '/mypage';
+  }
+
+  // ポップアップ成功時も、既存のセッション復元時も、ここで一度だけ遷移する。
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      loginButton.disabled = false;
+      return;
+    }
+
+    loginButton.disabled = true;
+    status.textContent = 'プロフィールを準備しています…';
+    try {
+      const { ensureUserProfile } = await import('../lib/firebaseUtils');
+      const { isNewlyCreated } = await ensureUserProfile(user.uid);
+      location.replace(isNewlyCreated ? '/mypage?welcome=1' : getReturnUrl());
+    } catch (error) {
+      console.error('プロフィールを準備できませんでした', error);
+      location.replace('/mypage?welcome=1');
     }
   });
 
-  // Googleログイン実行
-  googleLoginBtn.addEventListener('click', async () => {
-    errorMessage.style.display = 'none';
+  loginButton.addEventListener('click', async () => {
+    loginButton.disabled = true;
+    errorMessage.textContent = '';
     try {
       await signInWithPopup(auth, googleProvider);
-      // ログイン成功時は onAuthStateChanged で検知され表示が切り替わります
-    } catch (error: any) {
-      console.error('Login error:', error);
-      errorMessage.textContent = `ログインに失敗しました: ${error.message}`;
-      errorMessage.style.display = 'block';
-    }
-  });
-
-  // ログアウト実行
-  logoutBtn.addEventListener('click', async () => {
-    errorMessage.style.display = 'none';
-    try {
-      await signOut(auth);
-    } catch (error: any) {
-      console.error('Logout error:', error);
-      errorMessage.textContent = `ログアウトに失敗しました: ${error.message}`;
-      errorMessage.style.display = 'block';
+    } catch (error) {
+      loginButton.disabled = false;
+      const code = error instanceof Error && 'code' in error ? error.code : '';
+      if (code === 'auth/popup-closed-by-user') return;
+      errorMessage.textContent = code === 'auth/popup-blocked'
+        ? 'ポップアップを許可して、もう一度お試しください。'
+        : 'Googleでログインできませんでした。時間をおいてもう一度お試しください。';
     }
   });
 </script>
 
 <style>
   .login-container {
-    max-width: 500px;
-    margin: 80px auto;
-    padding: 20px;
+    max-width: 520px;
+    padding: 16px;
   }
   .login-card {
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 16px;
-    padding: 40px 30px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     text-align: center;
-    border: 1px solid #eee;
+    background: #fffffffa;
+    border: 1px solid var(--blush);
+    border-radius: 22px;
+    box-shadow: var(--soft-shadow);
+    padding: 32px clamp(16px, 5vw, 32px) 36px;
+  }
+  .login-card::before {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 62px;
+    margin: 0 auto 12px;
+    background: url('/assets/home/bear.svg') center / contain no-repeat;
   }
   h1 {
-    font-size: 2rem;
-    color: #333;
-    margin-bottom: 10px;
+    font: 700 clamp(1.18rem, 5vw, 1.65rem)/1.6 var(--hand);
   }
-  p {
-    color: #666;
-    margin-bottom: 30px;
+  #login-desc {
+    font-size: .98rem;
+    line-height: 1.85;
+    text-wrap: balance;
+    margin: 14px auto 24px;
   }
-  .login-action-btn {
-    display: block;
+  #login-desc span { display: inline-block; }
+  button {
     width: 100%;
-    padding: 12px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border-radius: 30px;
-    border: none;
+    min-height: 50px;
+    padding: 12px 8px;
+    border-radius: 999px;
+    font-size: clamp(.9rem, 4vw, 1.05rem);
+    font-weight: 800;
+    background: #3467c4;
+    color: white;
     cursor: pointer;
-    transition: all 0.2s ease;
-    margin-bottom: 15px;
   }
-  .google-btn {
-    background-color: #4285f4;
-    color: white;
-  }
-  .google-btn:hover {
-    background-color: #357ae8;
-    transform: translateY(-2px);
-  }
-  .logout-btn {
-    background-color: #f44336;
-    color: white;
-  }
-  .logout-btn:hover {
-    background-color: #d32f2f;
-    transform: translateY(-2px);
-  }
-  .user-profile {
-    margin-bottom: 30px;
-  }
-
-  .error-text {
-    color: #f44336;
-    margin-top: 15px;
-    font-size: 0.9rem;
-  }
-  .back-link {
-    color: #8cc63f;
-    text-decoration: none;
-    font-weight: bold;
-  }
-  .back-link:hover {
-    text-decoration: underline;
-  }
+  button:hover:not(:disabled) { background: #27539d; }
+  button:disabled { opacity: .65; cursor: wait; }
+  [role]:not(:empty) { margin-top: 16px; font-size: .9rem; }
+  #error-message { color: #a02747; }
 </style>

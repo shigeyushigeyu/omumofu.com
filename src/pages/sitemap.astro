@@ -35,24 +35,23 @@ const sections = [
 <Layout title="サイトマップ" description="おむもふ（ABDL総合コミュニティ）の全コーナー案内・サイトマップです。">
   <AppBar title="サイトマップ" />
 
-  <main style="margin-top: 84px;">
-    <h1>サイトマップ 🗺️</h1>
+  <main>
+    <h1 class="room-title">サイトマップ</h1>
     <p>おむもふのいろんなお部屋への案内図だよ🍼</p>
 
     {sections.map((sec) => (
-      <section style="margin-bottom: 2.5rem;">
+      <section>
         <h2>{sec.title}</h2>
-        <ul style="list-style: none; padding: 0; display: grid; gap: 12px;">
+        <ul>
           {sec.links.map((link) => (
-            <li style="background: rgba(255,255,255,0.9); border: 2px dashed #ffc0cb; border-radius: 16px; padding: 14px 20px;">
+            <li>
               <a
                 href={link.url}
                 rel={link.nofollow ? "nofollow" : undefined}
-                style="font-size: 1.1rem; font-weight: bold; color: #d36ba6; text-decoration: none; display: block;"
               >
-                {link.label} →
+                <strong>{link.label}</strong>
+                <span>{link.desc}</span>
               </a>
-              <span style="font-size: 0.9rem; color: #7d5b6b;">{link.desc}</span>
             </li>
           ))}
         </ul>
@@ -60,3 +59,19 @@ const sections = [
     ))}
   </main>
 </Layout>
+
+<style>
+  section { margin: 36px 0; }
+  h2 { font: 700 clamp(1.05rem, 3vw, 1.35rem)/1.6 var(--hand); }
+  ul {
+    border-radius: 20px;
+    background: white;
+    box-shadow: var(--soft-shadow);
+    padding-inline: 20px;
+  }
+  li + li { border-top: 2px dotted var(--blush); }
+  a { display: block; padding: 14px 0; }
+  strong { color: var(--rose); }
+  a:hover strong { text-decoration: underline; }
+  span { display: block; font-size: .9rem; margin-top: 4px; }
+</style>

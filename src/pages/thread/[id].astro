@@ -200,6 +200,7 @@ const discussionSchema = thread ? {
   import { db, auth } from '../../lib/firebase';
   import { doc, collection, query, orderBy, limitToLast, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, getDoc } from 'firebase/firestore';
   import { onAuthStateChanged } from 'firebase/auth';
+  import { ensureUserProfile } from '../../lib/firebaseUtils';
 
   const threadPage = document.getElementById('thread-page')!;
   const threadId = threadPage.dataset.threadId!;
@@ -215,21 +216,29 @@ const discussionSchema = thread ? {
   const postBodyInput = document.getElementById('post-body') as HTMLTextAreaElement;
 
   let currentUser: any = null;
+  let currentProfileName: string = '';
   let latestSnapshot: any = null;
   let editingPostId: string | null = null;
   let editingText: string = '';
 
   // 1. ログイン状態の監視
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
       writeSection.style.display = 'block';
       loginPromptSection.style.display = 'none';
-      // デフォルトの名前をセット
-      if (!authorNameInput.value) {
-        authorNameInput.value = user.displayName || '';
+      // Google実名ではなくおむもふプロフィール名（未作成時はランダム仮名）を初期セット
+      try {
+        const { profile } = await ensureUserProfile(user.uid);
+        currentProfileName = profile.displayName || '名無しのおともだち';
+        if (!authorNameInput.value) {
+          authorNameInput.value = currentProfileName;
+        }
+      } catch {
+        currentProfileName = '名無しのおともだち';
       }
     } else {
+      currentProfileName = '';
       writeSection.style.display = 'none';
       loginPromptSection.style.display = 'block';
     }
@@ -395,7 +404,7 @@ const discussionSchema = thread ? {
     e.preventDefault();
     if (!currentUser) return;
 
-    const authorName = authorNameInput.value.trim() || currentUser.displayName || '名無しさん';
+    const authorName = authorNameInput.value.trim() || currentProfileName || '名無しさん';
     const body = postBodyInput.value.trim();
     
     if (!body) return;
@@ -447,28 +456,12 @@ const discussionSchema = thread ? {
     margin: 80px auto 40px; /* AppBar 64px を避けるためにマージン調整 */
     padding: 20px;
   }
-  .breadcrumb-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.9rem;
-    color: #7a6f6a;
-    margin-bottom: 12px;
-  }
-  .breadcrumb-nav a {
-    color: #6da828;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .breadcrumb-nav a:hover {
-    text-decoration: underline;
-  }
+
   h1 {
-    font-size: 2rem;
-    color: #333;
+    font-size: clamp(1.3rem, 3vw, 1.85rem);
+    color: var(--ink);
     margin-bottom: 25px;
-    border-bottom: 3px solid #b5f57c;
+    border-bottom: 2px dashed var(--stitch);
     padding-bottom: 10px;
   }
   .posts-container {
@@ -477,8 +470,8 @@ const discussionSchema = thread ? {
   }
   :global(.post) {
     background: rgba(255, 255, 255, 0.95);
-    border: 1px solid #e6f2ea;
-    border-radius: 12px;
+    border: 1px solid var(--blush);
+    border-radius: 18px;
     padding: 16px 20px;
     margin-bottom: 15px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
@@ -502,7 +495,7 @@ const discussionSchema = thread ? {
     margin: 0 0 10px 0;
     font-size: 1rem;
     line-height: 1.7;
-    color: #333;
+    color: var(--ink);
     word-break: break-all;
     text-align: left;
   }
@@ -521,7 +514,7 @@ const discussionSchema = thread ? {
     font-weight: bold;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* ぽよんと弾むイージング */
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   :global(.edit-btn) {
     background-color: #fff9db; /* パステルイエロー */
@@ -551,7 +544,7 @@ const discussionSchema = thread ? {
     gap: 10px;
     background-color: #fffafc;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 18px;
     border: 2px dashed #ffc0cb;
   }
   :global(.edit-textarea) {
@@ -567,8 +560,8 @@ const discussionSchema = thread ? {
     outline: none;
   }
   :global(.edit-textarea:focus) {
-    border-color: #b5f57c;
-    background-color: #fafffa;
+    border-color: var(--mint-line);
+    background-color: #f4fffb;
   }
   :global(.edit-btn-group) {
     display: flex;
@@ -576,19 +569,19 @@ const discussionSchema = thread ? {
     gap: 10px;
   }
   :global(.btn-save-small) {
-    background-color: #eef9e6; /* パステルグリーン */
-    color: #8cc63f;
-    border: 2px dashed #b5f57c;
+    background-color: var(--mint); /* パステルグリーン */
+    color: var(--teal);
+    border: 2px dashed var(--mint-line);
     border-radius: 20px;
     padding: 6px 16px;
     font-size: 0.85rem;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   :global(.btn-save-small:hover) {
-    background-color: #e2f5d3;
+    background-color: #cdf1e9;
     transform: translateY(-2px) scale(1.03);
   }
   :global(.btn-cancel-small) {
@@ -601,7 +594,7 @@ const discussionSchema = thread ? {
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   :global(.btn-cancel-small:hover) {
     background-color: #f1f3f5;
@@ -620,11 +613,11 @@ const discussionSchema = thread ? {
   }
   .card {
     background: rgba(255, 255, 255, 0.9);
-    border-radius: 12px;
+    border-radius: 18px;
     padding: 20px;
     margin-bottom: 30px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid #eee;
+    border: 1px solid var(--blush);
   }
   .write-card h2 {
     font-size: 1.4rem;
@@ -643,35 +636,21 @@ const discussionSchema = thread ? {
   input[type="text"], textarea {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    border: 1px solid var(--stitch);
+    border-radius: 12px;
     font-size: 1rem;
     box-sizing: border-box;
   }
   input[type="text"]:focus, textarea:focus {
     outline: none;
-    border-color: #b5f57c;
-  }
-  .btn {
-    background-color: #8cc63f;
-    color: #ffffff;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .btn:hover {
-    background-color: #7ab32e;
+    border-color: var(--mint-line);
   }
   .info-card {
-    background-color: #f9f9f9;
+    background: #fff6fa;
     text-align: center;
   }
   .login-link {
-    color: #8cc63f;
+    color: var(--teal);
     font-weight: bold;
     text-decoration: none;
   }
@@ -682,7 +661,7 @@ const discussionSchema = thread ? {
     margin-top: 30px;
   }
   .back-link {
-    color: #8cc63f;
+    color: var(--teal);
     text-decoration: none;
     font-weight: bold;
   }
@@ -693,11 +672,11 @@ const discussionSchema = thread ? {
     color: #f44336;
     background-color: #ffebee;
     padding: 10px;
-    border-radius: 6px;
+    border-radius: 12px;
     margin-bottom: 20px;
   }
   :global(.profile-link) {
-    color: #d36ba6; /* 優しいピンク */
+    color: var(--rose); /* 優しいピンク */
     text-decoration: none;
     font-weight: bold;
     transition: color 0.2s ease;

@@ -46,9 +46,9 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
       <span aria-current="page">おむつ掲示板</span>
     </nav>
 
-    <h1>おむつ掲示板</h1>
+    <h1 class="room-title">おむつ掲示板</h1>
     <p class="forum-lead">
-      ABDL（Adult Baby / Diaper Lover）愛好家やリトルのおともだち同士で、おすすめのおむつ情報・履き心地の体験談から日常のおしゃべりまで気軽にスレッドを立てて交流できる掲示板です🍼
+      最近試したおむつ、はき心地はどうだった？<br />おすすめの一枚や、日々の雑談もどうぞ。
     </p>
 
     <!-- スレッド新規作成エリア（ログイン時のみ表示） -->
@@ -93,6 +93,7 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
   import { db, auth } from '../lib/firebase';
   import { collection, query, orderBy, limit, getDocs, getCountFromServer, addDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
   import { onAuthStateChanged } from 'firebase/auth';
+  import { ensureUserProfile } from '../lib/firebaseUtils';
 
   const threadList = document.getElementById('thread-list')!;
   const loadingSpinner = document.getElementById('loading-spinner')!;
@@ -105,14 +106,22 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
   const threadTitleInput = document.getElementById('thread-title') as HTMLInputElement;
 
   let currentUser: any = null;
+  let currentProfileName: string = '';
 
   // 1. ログイン状態の監視
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
       createThreadSection.style.display = 'block';
       loginPromptSection.style.display = 'none';
+      try {
+        const { profile } = await ensureUserProfile(user.uid);
+        currentProfileName = profile.displayName || '名無しのおともだち';
+      } catch {
+        currentProfileName = '名無しのおともだち';
+      }
     } else {
+      currentProfileName = '';
       createThreadSection.style.display = 'none';
       loginPromptSection.style.display = 'block';
     }
@@ -246,7 +255,7 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
         createdAt: serverTimestamp(),
         latestPostAt: serverTimestamp(),
         authorId: currentUser.uid,
-        authorName: currentUser.displayName || '名無し'
+        authorName: currentProfileName || '名無しのおともだち'
       });
 
       // 成功したら、作成したスレッドの詳細ページに遷移する
@@ -265,45 +274,26 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
     margin: 80px auto 40px; /* AppBar 64px を避けるためにマージン調整 */
     padding: 20px;
   }
-  .breadcrumb-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
-    color: #7a6f6a;
-    margin-bottom: 12px;
-  }
-  .breadcrumb-nav a {
-    color: #6da828;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .breadcrumb-nav a:hover {
-    text-decoration: underline;
-  }
-  h1 {
-    font-size: 2.2rem;
-    color: #333;
-    margin-bottom: 12px;
-  }
+
   .forum-lead {
     font-size: 0.98rem;
     line-height: 1.7;
-    color: #5c524e;
+    color: var(--ink);
+    text-wrap: balance;
     margin: 0 0 24px;
   }
   .card {
     background: rgba(255, 255, 255, 0.9);
-    border-radius: 12px;
+    border-radius: 18px;
     padding: 20px;
     margin-bottom: 30px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid #eee;
+    border: 1px solid var(--blush);
   }
   .create-card h2 {
     font-size: 1.4rem;
     margin-bottom: 15px;
-    color: #444;
+    color: var(--plum);
   }
   .form-group {
     margin-bottom: 15px;
@@ -317,34 +307,21 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
   input[type="text"] {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    border: 1px solid var(--stitch);
+    border-radius: 12px;
     font-size: 1rem;
     box-sizing: border-box;
   }
   input[type="text"]:focus {
     outline: none;
-    border-color: #b5f57c;
-  }
-  .btn {
-    background-color: #8cc63f;
-    color: #ffffff;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .btn:hover {
-    background-color: #7ab32e;
+    border-color: var(--mint-line);
   }
   .info-card {
-    background-color: #f9f9f9;
+    background: #fff6fa;
   }
   .login-link {
-    color: #8cc63f;
+    white-space: nowrap;
+    color: var(--teal);
     font-weight: bold;
     text-decoration: none;
   }
@@ -360,20 +337,23 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
   :global(.thread-item) {
     background: #ffffff;
     padding: 14px 20px;
-    border-radius: 12px;
+    border-radius: 18px;
     margin-bottom: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    border: 1px solid #e6f2ea;
+    border: 1px solid var(--blush);
+    border-left: 5px solid var(--stitch);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   }
+  :global(.thread-item:nth-child(3n + 2)) { border-left-color: var(--mint-line); }
+  :global(.thread-item:nth-child(3n)) { border-left-color: #d5c2f5; }
   :global(.thread-item:hover) {
     transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(140, 198, 63, 0.14);
-    border-color: #b5f57c;
+    box-shadow: 0 5px 14px rgba(78, 172, 153, 0.14);
+    border-color: var(--mint-line);
   }
   :global(.thread-info) {
     flex: 1;
@@ -385,20 +365,21 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
     align-items: baseline;
     flex-wrap: wrap;
     gap: 4px;
+    overflow-wrap: anywhere;
     font-size: 1.08rem;
     line-height: 1.5;
-    color: #333;
+    color: var(--ink);
     text-decoration: none;
     font-weight: 600;
   }
   :global(.thread-title-link:hover .thread-title-text) {
-    color: #6da828;
+    color: var(--rose);
     text-decoration: underline;
   }
   :global(.thread-count) {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #d36ba6;
+    color: var(--rose);
     white-space: nowrap;
   }
   :global(.thread-actions) {
@@ -416,7 +397,7 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
     font-weight: bold;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* ぽよんと弾むアニメーション */
-    font-family: 'HachiMaruPop', sans-serif;
+    font-family: var(--hand);
   }
   :global(.delete-btn-small:hover) {
     background-color: #ffd8e2;
@@ -432,7 +413,7 @@ const threadItemListSchema = ssrThreads.length > 0 ? {
     color: #f44336;
     background-color: #ffebee;
     padding: 10px;
-    border-radius: 6px;
+    border-radius: 12px;
     margin-bottom: 20px;
   }
 </style>
