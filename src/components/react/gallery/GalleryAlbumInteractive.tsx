@@ -93,7 +93,6 @@ export const GalleryAlbumInteractive: React.FC<GalleryAlbumInteractiveProps> = (
   const handleToggleLike = useCallback(
     async (imageId: string, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
-      if (authLoading) return;
 
       const docId = makeGalleryImageId(theme.id, imageId);
       if (busyMap[docId]) return;
@@ -126,7 +125,7 @@ export const GalleryAlbumInteractive: React.FC<GalleryAlbumInteractiveProps> = (
         setBusyMap((prev) => ({ ...prev, [docId]: false }));
       }
     },
-    [authLoading, busyMap, currentUser?.uid, likeCounts, likedMap, theme.id]
+    [busyMap, currentUser?.uid, likeCounts, likedMap, theme.id]
   );
 
   const handleCommentCountChange = useCallback(
@@ -216,7 +215,7 @@ export const GalleryAlbumInteractive: React.FC<GalleryAlbumInteractiveProps> = (
                     type="button"
                     className={`gallery-card-like-btn ${isLiked ? 'is-liked' : ''}`}
                     onClick={(e) => handleToggleLike(id, e)}
-                    disabled={authLoading || Boolean(busyMap[docId])}
+                    disabled={Boolean(busyMap[docId])}
                     aria-pressed={isLiked}
                     aria-label={`${theme.title} No.${id} にいいね（現在 ${lCount} 件）`}
                   >

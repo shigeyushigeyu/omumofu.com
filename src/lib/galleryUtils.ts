@@ -1,4 +1,5 @@
 import { db } from './firebase';
+import { auth } from './firebaseAuth';
 import {
   collection,
   doc,
@@ -295,6 +296,22 @@ export async function checkUserLikedForImages(
   return likedMap;
 }
 
+async function resolveEffectiveUid(explicitUid?: string | null): Promise<string | null> {
+  if (explicitUid) return explicitUid;
+  if (auth.currentUser?.uid) return auth.currentUser.uid;
+  if (typeof window !== 'undefined' && typeof auth.authStateReady === 'function') {
+    try {
+      await Promise.race([
+        auth.authStateReady(),
+        new Promise((resolve) => setTimeout(resolve, 1200)),
+      ]);
+    } catch {
+      // ignore auth readiness errors and fall back to guest mode
+    }
+  }
+  return auth.currentUser?.uid ?? null;
+}
+
 /**
  * 画像への「いいね」トグル（ログイン済み・未ログイン両方対応、アトミックバッチ書き込み）
  */
@@ -304,17 +321,18 @@ export async function toggleGalleryImageLike(
   targetLiked: boolean,
   uid?: string | null
 ): Promise<{ likeCount: number; liked: boolean }> {
+  const effectiveUid = await resolveEffectiveUid(uid);
   const galleryImageId = makeGalleryImageId(themeId, imageId);
   const imageRef = doc(db, 'galleryImages', galleryImageId);
 
   let actorId: string;
   let likePayload: Record<string, any>;
 
-  if (uid) {
-    actorId = `u_${uid}`;
+  if (effectiveUid) {
+    actorId = `u_${effectiveUid}`;
     likePayload = {
       actorType: 'user',
-      userId: uid,
+      userId: effectiveUid,
       liked: targetLiked,
       updatedAt: serverTimestamp(),
     };
@@ -341,7 +359,7 @@ export async function toggleGalleryImageLike(
 
   if (!imageSnap.exists()) {
     if (!targetLiked) {
-      if (!uid) setGuestLikedLocal(galleryImageId, false);
+      if (!effectiveUid) setGuestLikedLocal(galleryImageId, false);
       return { likeCount: 0, liked: false };
     }
     nextLikeCount = 1;
@@ -364,9 +382,25 @@ export async function toggleGalleryImageLike(
     });
   }
 
-  await batch.commit();
+  try {
+    await batch.commit();
+  } catch (err: any) {
+    // 別タブ操作や localStorage 不一致で既に同じ liked 状態だった場合は最新状態へ自己修復する
+    if (err?.code === 'permission-denied') {
+      const freshStats = await fetchSingleGalleryImageStats(themeId, imageId);
+      if (effectiveUid) {
+        const actualLiked = await checkGalleryImageHasLiked(themeId, imageId, effectiveUid);
+        return { likeCount: freshStats.likeCount, liked: actualLiked };
+      } else {
+        const syncedLiked = freshStats.likeCount > 0 ? targetLiked : false;
+        setGuestLikedLocal(galleryImageId, syncedLiked);
+        return { likeCount: freshStats.likeCount, liked: syncedLiked };
+      }
+    }
+    throw err;
+  }
 
-  if (!uid) {
+  if (!effectiveUid) {
     setGuestLikedLocal(galleryImageId, targetLiked);
   }
 

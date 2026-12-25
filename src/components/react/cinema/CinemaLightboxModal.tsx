@@ -312,7 +312,7 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
             <button
               type="button"
               onClick={onToggleLike}
-              disabled={authLoading || likeBusy}
+              disabled={likeBusy}
               aria-pressed={isLiked}
               aria-label={isLiked ? 'いいねを取り消す' : 'この動画にいいねする'}
               className={`glib-like-btn ${isLiked ? 'is-liked' : ''}`}

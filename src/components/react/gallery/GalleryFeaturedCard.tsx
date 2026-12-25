@@ -61,7 +61,7 @@ export const GalleryFeaturedCard: React.FC<GalleryFeaturedCardProps> = ({
   }, [themeId, imageId, currentUser?.uid, authLoading]);
 
   const handleToggleLike = useCallback(async () => {
-    if (authLoading || likeBusy) return;
+    if (likeBusy) return;
 
     const prevLiked = isLiked;
     const targetLiked = !prevLiked;
@@ -88,7 +88,7 @@ export const GalleryFeaturedCard: React.FC<GalleryFeaturedCardProps> = ({
     } finally {
       setLikeBusy(false);
     }
-  }, [authLoading, currentUser?.uid, imageId, isLiked, likeBusy, likeCount, themeId]);
+  }, [currentUser?.uid, imageId, isLiked, likeBusy, likeCount, themeId]);
 
   const openModal = () => {
     setModalOpen(true);
@@ -127,7 +127,7 @@ export const GalleryFeaturedCard: React.FC<GalleryFeaturedCardProps> = ({
         <button
           type="button"
           onClick={handleToggleLike}
-          disabled={authLoading || likeBusy}
+          disabled={likeBusy}
           aria-pressed={isLiked}
           className={`featured-like-btn ${isLiked ? 'is-liked' : ''}`}
         >

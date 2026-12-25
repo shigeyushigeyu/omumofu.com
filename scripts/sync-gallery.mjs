@@ -137,6 +137,14 @@ async function main() {
   } else {
     console.log('[synced] src/data/galleryThemes.ts is already up to date');
   }
+
+  // 未登録フォルダ（画像が1枚以上あるのに GALLERY_THEMES にないフォルダ）を通知
+  const registeredIds = new Set([...updated.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]));
+  for (const [dir, state] of Object.entries(folderState)) {
+    if (state.ids.length > 0 && !registeredIds.has(dir)) {
+      console.warn(`[unregistered] Folder "${dir}" (${state.ids.length} images) is not yet listed in src/data/galleryThemes.ts`);
+    }
+  }
 }
 
 main().catch((err) => {

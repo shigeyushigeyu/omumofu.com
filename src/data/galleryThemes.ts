@@ -232,6 +232,14 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     imageIds: ["001", "002", "003", "004"],
   },
   {
+    id: "pastelcutebdsm",
+    title: "パステルキュート・BDSM",
+    desc: "ふんわり甘いパステルピンクの空間と、首輪やハーネスの背徳感が混ざり合うドキドキのお写真だよ。",
+    emoji: "🖤",
+    coverImage: "001",
+    imageIds: ["001", "002"],
+  },
+  {
     id: "pastelgirl",
     title: "パステル・おんなのこ",
     desc: "ふんわりパステルカラーと、あまーいおむつの香りに包まれたファンシーな世界観だよ。",

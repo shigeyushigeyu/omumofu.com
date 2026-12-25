@@ -297,7 +297,7 @@ export const LiteratureLightboxModal: React.FC<LiteratureLightboxModalProps> = (
             <button
               type="button"
               onClick={onToggleLike}
-              disabled={authLoading || likeBusy}
+              disabled={likeBusy}
               aria-pressed={isLiked}
               aria-label={isLiked ? 'いいねを取り消す' : 'この物語にいいねする'}
               className={`glib-like-btn ${isLiked ? 'is-liked' : ''}`}

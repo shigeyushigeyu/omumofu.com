@@ -285,7 +285,7 @@ export const GalleryLightboxModal: React.FC<GalleryLightboxModalProps> = ({
             <button
               type="button"
               onClick={onToggleLike}
-              disabled={authLoading || likeBusy}
+              disabled={likeBusy}
               aria-pressed={isLiked}
               aria-label={isLiked ? 'いいねを取り消す' : 'この画像にいいねする'}
               className={`glib-like-btn ${isLiked ? 'is-liked' : ''}`}

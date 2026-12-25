@@ -101,7 +101,6 @@ export const LiteraturePortalInteractive: React.FC<LiteraturePortalInteractivePr
         e.preventDefault();
         e.stopPropagation();
       }
-      if (authLoading) return;
 
       const docId = makeGalleryImageId(LITERATURE_THEME_ID, storyId);
       if (busyMap[docId]) return;
@@ -132,7 +131,7 @@ export const LiteraturePortalInteractive: React.FC<LiteraturePortalInteractivePr
         setBusyMap((prev) => ({ ...prev, [docId]: false }));
       }
     },
-    [authLoading, busyMap, currentUser?.uid, likeCounts, likedMap]
+    [busyMap, currentUser?.uid, likeCounts, likedMap]
   );
 
   const handleCommentCountChange = useCallback((storyId: string, nextCount: number) => {
@@ -244,7 +243,7 @@ export const LiteraturePortalInteractive: React.FC<LiteraturePortalInteractivePr
             <button
               type="button"
               onClick={(e) => handleToggleLike(featuredStory.id, e)}
-              disabled={authLoading || featuredBusy}
+              disabled={featuredBusy}
               aria-pressed={featuredIsLiked}
               className={`featured-like-btn ${featuredIsLiked ? 'is-liked' : ''}`}
             >
@@ -341,7 +340,7 @@ export const LiteraturePortalInteractive: React.FC<LiteraturePortalInteractivePr
                         type="button"
                         className={`gallery-card-like-btn ${primaryIsLiked ? 'is-liked' : ''}`}
                         onClick={(e) => handleToggleLike(primaryStory.id, e)}
-                        disabled={authLoading || Boolean(busyMap[primaryDocId])}
+                        disabled={Boolean(busyMap[primaryDocId])}
                         aria-pressed={primaryIsLiked}
                         aria-label={`「${primaryStory.title}」にいいね（現在 ${primaryLikeCount} 件）`}
                       >

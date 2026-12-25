@@ -91,7 +91,7 @@ export const LiteratureStoryReactions: React.FC<LiteratureStoryReactionsProps> =
   }, [storyId]);
 
   const handleToggleLike = useCallback(async () => {
-    if (authLoading || likeBusy) return;
+    if (likeBusy) return;
 
     const prevLiked = isLiked;
     const targetLiked = !prevLiked;
@@ -118,7 +118,7 @@ export const LiteratureStoryReactions: React.FC<LiteratureStoryReactionsProps> =
     } finally {
       setLikeBusy(false);
     }
-  }, [authLoading, currentUser?.uid, isLiked, likeBusy, likeCount, storyId]);
+  }, [currentUser?.uid, isLiked, likeBusy, likeCount, storyId]);
 
   const handleReply = (displayName: string) => {
     setCommentInput((prev) => `${prev}@${displayName} `);
@@ -183,7 +183,7 @@ export const LiteratureStoryReactions: React.FC<LiteratureStoryReactionsProps> =
           <button
             type="button"
             onClick={handleToggleLike}
-            disabled={authLoading || likeBusy}
+            disabled={likeBusy}
             aria-pressed={isLiked}
             className={`story-like-btn ${isLiked ? 'is-liked' : ''}`}
           >

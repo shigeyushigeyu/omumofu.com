@@ -179,7 +179,6 @@ export const CinemaInteractive: React.FC<CinemaInteractiveProps> = ({
   const handleToggleLike = useCallback(
     async (videoId: string, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
-      if (authLoading) return;
 
       const docId = makeGalleryImageId(CINEMA_THEME_ID, videoId);
       if (busyMap[docId]) return;
@@ -210,7 +209,7 @@ export const CinemaInteractive: React.FC<CinemaInteractiveProps> = ({
         setBusyMap((prev) => ({ ...prev, [docId]: false }));
       }
     },
-    [authLoading, busyMap, currentUser?.uid, likeCounts, likedMap]
+    [busyMap, currentUser?.uid, likeCounts, likedMap]
   );
 
   const handleCommentCountChange = useCallback((videoId: string, nextCount: number) => {
@@ -323,7 +322,7 @@ export const CinemaInteractive: React.FC<CinemaInteractiveProps> = ({
           <button
             type="button"
             onClick={(e) => handleToggleLike(featuredVideoId, e)}
-            disabled={authLoading || featuredBusy}
+            disabled={featuredBusy}
             aria-pressed={featuredIsLiked}
             className={`featured-like-btn ${featuredIsLiked ? 'is-liked' : ''}`}
           >
@@ -424,7 +423,7 @@ export const CinemaInteractive: React.FC<CinemaInteractiveProps> = ({
                     type="button"
                     className={`gallery-card-like-btn ${isLiked ? 'is-liked' : ''}`}
                     onClick={(e) => handleToggleLike(id, e)}
-                    disabled={authLoading || Boolean(busyMap[docId])}
+                    disabled={Boolean(busyMap[docId])}
                     aria-pressed={isLiked}
                     aria-label={`おむつシネマ No.${id} にいいね（現在 ${lCount} 件）`}
                   >
