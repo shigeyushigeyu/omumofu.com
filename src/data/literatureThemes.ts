@@ -62,7 +62,25 @@ export const BUSINESSWOMAN_STORY: LiteratureStory = {
   ],
 };
 
-export const LITERATURE_STORIES: LiteratureStory[] = [BUSINESSWOMAN_STORY];
+export const OFFICELADY_STORY: LiteratureStory = {
+  id: "officelady",
+  shelfId: "yumetsuzuri",
+  title: "デスクの下のひみつ",
+  shelfTitle: "おむもふ夢綴り",
+  shelfEmoji: "🌙",
+  desc: "今日もまた、この感覚と一緒に出勤してきた——。デスクで資料を開くフリをしながら、スカートの下に抱える大人用おむつのひみつと、落ち着かないのにやめられない午後の気持ちを綴る連載物語。",
+  url: "/literature/officelady",
+  coverImage: "/assets/images/literature/officelady/001.webp",
+  chapterCount: 1,
+  tags: ["社会人ABDL", "オフィス勤務", "OL", "ひみつ", "挿絵つき"],
+  publishedAt: "2026-12-28",
+  illustrations: [
+    { chapterIndex: 0, chapterTitle: "第1章：出勤とひみつの感触（挿絵1）", imagePath: "/assets/images/literature/officelady/001.webp" },
+    { chapterIndex: 0, chapterTitle: "第1章：出勤とひみつの感触（挿絵2）", imagePath: "/assets/images/literature/officelady/002.webp" },
+  ],
+};
+
+export const LITERATURE_STORIES: LiteratureStory[] = [BUSINESSWOMAN_STORY, OFFICELADY_STORY];
 
 export const LITERATURE_STORIES_MAP: Record<string, LiteratureStory> = Object.fromEntries(
   LITERATURE_STORIES.map((story) => [story.id, story])
@@ -83,9 +101,9 @@ export const LITERATURE_SHELVES: LiteratureShelf[] = [
     title: "おむもふ夢綴り",
     desc: "長く続く連載作品のページ。ゆらゆら揺れる夢のような物語が、少しずつ綴られていくよ。",
     emoji: "🌙",
+    coverImage: OFFICELADY_STORY.coverImage,
     accentColor: "#e4f0ff",
-    stories: [],
-    comingSoonLabel: "連載作品を準備中です",
+    stories: [OFFICELADY_STORY],
   },
   {
     id: "shishu",

@@ -1,0 +1,713 @@
+---
+// src/pages/literature/officelady.astro
+import Layout from "../../layouts/Layout.astro";
+import AppBar from "../../components/shared/AppBar.astro";
+import { LiteratureStoryReactions } from "../../components/react/literature/LiteratureStoryReactions";
+
+const story = [
+  {
+    title: "第1章：出勤とひみつの感触",
+    blocks: [
+      {
+        content: `今日もまた、この感覚と一緒に出勤してきた。
+デスクに座ると、いつも通り資料を開く。画面を見つめるフリをしながら、太ももを少しだけ内側に寄せた。スカートの下で、おむつのやわらかい感触がはっきり伝わってくる。薄いパッドじゃない。ちゃんと厚みのある、大人用のそれだ。「バレてないかな」と心臓が跳ねる。`,
+        image: "/assets/images/literature/officelady/001.webp",
+        imageAlt: "挿絵: デスクの椅子に腰掛け、スカートの下のおむつを意識するオフィスレディ",
+      },
+      {
+        content: `今はひとりで作業をしている。椅子に深く腰を落とすと、自然とスカートが少しめくれ上がる。白いブラウスの下で、締め付けられるわけでもなく、ただそこに存在しているおむつが、妙に落ち着かない。落ち着かないのに、やめられない。
+勤務時間は、まだ長い。このまま午後も、このひみつを抱えたまま過ごすんだろうか。`,
+        image: "/assets/images/literature/officelady/002.webp",
+        imageAlt: "挿絵: 椅子に深く腰を落とし、白いブラウスの下でおむつのひみつを抱えるオフィスレディ",
+      },
+    ],
+  },
+];
+
+const tags = [
+  "ABDL", "社会人ABDL", "オフィス勤務", "OL", "おむつ",
+  "ひみつ", "白いブラウス", "スカート", "デスクワーク", "連載小説",
+  "挿絵つき", "緊張感", "心理描写", "背徳的癒し", "日常と非日常"
+];
+
+const articleStructuredData = {
+  "@type": "Article",
+  "@id": "https://omumofu.com/literature/officelady#article",
+  "headline": "デスクの下のひみつ",
+  "description": "おむつ文庫「おむもふ夢綴り」のABDL連載小説「デスクの下のひみつ」。今日もまた、この感覚と一緒に出勤してきた——オフィスで抱えるおむつのひみつを描く挿絵つき物語です。",
+  "image": "https://omumofu.com/assets/images/literature/officelady/001.webp",
+  "inLanguage": "ja",
+  "mainEntityOfPage": "https://omumofu.com/literature/officelady",
+  "author": { "@type": "Organization", "name": "おむつ文庫" },
+  "publisher": { "@type": "Organization", "name": "おむもふ", "url": "https://omumofu.com" }
+};
+---
+
+<Layout
+  title="デスクの下のひみつ - おむつ文庫"
+  description="おむつ文庫「おむもふ夢綴り」のABDL連載小説「デスクの下のひみつ」。今日もまた、この感覚と一緒に出勤してきた——オフィスで抱えるおむつのひみつを描く挿絵つき物語です。"
+  image="/assets/images/literature/officelady/001.webp"
+  ogType="article"
+  dateModified="2026-12-28"
+  breadcrumbs={[
+    { name: "おむもふ", url: "/" },
+    { name: "おむつ文庫", url: "/literature" },
+    { name: "デスクの下のひみつ", url: "/literature/officelady" }
+  ]}
+  extraStructuredData={articleStructuredData}
+>
+  <Fragment slot="head">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet" />
+  </Fragment>
+
+  <AppBar title="おむつ文庫" />
+
+    <div class="story-page-wrapper" id="story-page-wrapper" role="main">
+      <nav class="story-breadcrumb" aria-label="パンくずリスト">
+        <a href="/">おむもふ</a>
+        <span aria-hidden="true">›</span>
+        <a href="/literature">おむつ文庫</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">デスクの下のひみつ</span>
+      </nav>
+
+      <!-- 設定ツールバー -->
+      <div class="reader-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">サイズ:</span>
+          <button id="btn-size-small" class="toolbar-btn">小</button>
+          <button id="btn-size-medium" class="toolbar-btn active">中</button>
+          <button id="btn-size-large" class="toolbar-btn">大</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="toolbar-label">背景:</span>
+          <button id="btn-theme-light" class="toolbar-btn theme-btn light active">白</button>
+          <button id="btn-theme-sepia" class="toolbar-btn theme-btn sepia">紙</button>
+          <button id="btn-theme-dark" class="toolbar-btn theme-btn dark">黒</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="toolbar-label">組方向:</span>
+          <button id="btn-dir-horiz" class="toolbar-btn active">横書き</button>
+          <button id="btn-dir-vert" class="toolbar-btn">縦書き</button>
+        </div>
+      </div>
+
+      <!-- クイック目次選択 -->
+      <div class="toc-container">
+        <select id="toc-select" class="toc-dropdown" aria-label="章を選択">
+          <option value="">📖 目次（章を選択してジャンプ）</option>
+          {story.map((chapter, idx) => (
+            <option value={`chapter-${idx}`}>{chapter.title}</option>
+          ))}
+        </select>
+      </div>
+
+      <!-- 紙面本体 -->
+      <article class="book-paper" id="book-paper">
+        <!-- 表紙ヘッダー -->
+        <header class="book-header">
+          <h1 class="book-title">デスクの下のひみつ</h1>
+          <p class="book-subtitle">おむもふ夢綴り — 連載小説</p>
+        </header>
+
+        <!-- 本文ループ -->
+        {story.map((chapter, index) => (
+          <section class="chapter-section" id={`chapter-${index}`}>
+            <h2 class="chapter-title">{chapter.title}</h2>
+
+            {chapter.blocks.map((block) => {
+              const lines = block.content.split('\n');
+              return (
+                <>
+                  <div class="chapter-body">
+                    {lines.map((line) => {
+                      const trimmed = line.trim();
+                      const hasIndent = trimmed && !trimmed.startsWith('「') && !trimmed.startsWith('（');
+                      return (
+                        <p class="story-p" style={hasIndent ? "" : "text-indent: 0;"}>
+                          {line}
+                        </p>
+                      );
+                    })}
+                  </div>
+
+                  {block.image && (
+                    <div class="chapter-illustration-wrapper">
+                      <img
+                        src={block.image}
+                        alt={block.imageAlt || `挿絵: ${chapter.title}`}
+                        class="chapter-illustration"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
+                </>
+              );
+            })}
+
+            {index < story.length - 1 && <hr class="chapter-separator" />}
+          </section>
+        ))}
+
+        <!-- 連載つづく案内 -->
+        <p class="series-continue-note">―― つづく ――</p>
+
+        <!-- タグエリア -->
+        <footer class="tags-section">
+          <h2 class="tags-title">タグ一覧</h2>
+          <div class="tags-list">
+            {tags.map(tag => (
+              <span class="tag-badge">#{tag}</span>
+            ))}
+          </div>
+        </footer>
+      </article>
+
+      <!-- いいね・感想コメント（おむつ文庫ポータルと連動） -->
+      <LiteratureStoryReactions
+        storyId="officelady"
+        storyTitle="デスクの下のひみつ"
+        storyUrl="/literature/officelady"
+        client:load
+      />
+
+      <!-- 文庫一覧へ戻るフッターアクション（おむつ画廊と統一） -->
+      <div class="story-footer-actions">
+        <a href="/literature" class="back-to-literature-link">
+          <span>←</span>
+          <span>おむつ文庫の一覧（書棚リスト）に戻る</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- リーダーインタラクションJS -->
+    <script>
+      const paper = document.getElementById('book-paper')!;
+      const wrapper = document.getElementById('story-page-wrapper')!;
+
+      const btnSizeSmall = document.getElementById('btn-size-small')!;
+      const btnSizeMedium = document.getElementById('btn-size-medium')!;
+      const btnSizeLarge = document.getElementById('btn-size-large')!;
+
+      btnSizeSmall.addEventListener('click', () => {
+        setOption('size', 'small', [btnSizeSmall, btnSizeMedium, btnSizeLarge], btnSizeSmall);
+      });
+      btnSizeMedium.addEventListener('click', () => {
+        setOption('size', 'medium', [btnSizeSmall, btnSizeMedium, btnSizeLarge], btnSizeMedium);
+      });
+      btnSizeLarge.addEventListener('click', () => {
+        setOption('size', 'large', [btnSizeSmall, btnSizeMedium, btnSizeLarge], btnSizeLarge);
+      });
+
+      const btnThemeLight = document.getElementById('btn-theme-light')!;
+      const btnThemeSepia = document.getElementById('btn-theme-sepia')!;
+      const btnThemeDark = document.getElementById('btn-theme-dark')!;
+
+      btnThemeLight.addEventListener('click', () => {
+        setOption('theme', 'light', [btnThemeLight, btnThemeSepia, btnThemeDark], btnThemeLight);
+      });
+      btnThemeSepia.addEventListener('click', () => {
+        setOption('theme', 'sepia', [btnThemeLight, btnThemeSepia, btnThemeDark], btnThemeSepia);
+      });
+      btnThemeDark.addEventListener('click', () => {
+        setOption('theme', 'dark', [btnThemeLight, btnThemeSepia, btnThemeDark], btnThemeDark);
+      });
+
+      const btnDirHoriz = document.getElementById('btn-dir-horiz')!;
+      const btnDirVert = document.getElementById('btn-dir-vert')!;
+
+      btnDirHoriz.addEventListener('click', () => {
+        setOption('writing', 'horizontal', [btnDirHoriz, btnDirVert], btnDirHoriz);
+        paper.classList.remove('writing-vertical');
+        wrapper.classList.remove('vertical-wrapper');
+      });
+      btnDirVert.addEventListener('click', () => {
+        setOption('writing', 'vertical', [btnDirHoriz, btnDirVert], btnDirVert);
+        paper.classList.add('writing-vertical');
+        wrapper.classList.add('vertical-wrapper');
+      });
+
+      function setOption(type: 'size' | 'theme' | 'writing', value: string, buttons: HTMLElement[], activeBtn: HTMLElement) {
+        if (type === 'size') {
+          paper.classList.remove('size-small', 'size-medium', 'size-large');
+          paper.classList.add(`size-${value}`);
+        } else if (type === 'theme') {
+          paper.classList.remove('theme-light', 'theme-sepia', 'theme-dark');
+          paper.classList.add(`theme-${value}`);
+          if (value === 'light') document.body.style.backgroundColor = '#FAF6F0';
+          else if (value === 'sepia') document.body.style.backgroundColor = '#F4ECD8';
+          else if (value === 'dark') document.body.style.backgroundColor = '#12100e';
+        }
+
+        buttons.forEach(btn => btn.classList.remove('active'));
+        activeBtn.classList.add('active');
+
+        localStorage.setItem(`reader-${type}`, value);
+      }
+
+      const savedSize = localStorage.getItem('reader-size') || 'medium';
+      const savedTheme = localStorage.getItem('reader-theme') || 'light';
+      const savedWriting = localStorage.getItem('reader-writing') || 'horizontal';
+
+      const sizeBtns = { small: btnSizeSmall, medium: btnSizeMedium, large: btnSizeLarge };
+      setOption('size', savedSize, Object.values(sizeBtns), sizeBtns[savedSize as 'small' | 'medium' | 'large']);
+
+      const themeBtns = { light: btnThemeLight, sepia: btnThemeSepia, dark: btnThemeDark };
+      setOption('theme', savedTheme, Object.values(themeBtns), themeBtns[savedTheme as 'light' | 'sepia' | 'dark']);
+
+      if (savedWriting === 'vertical') {
+        btnDirVert.click();
+      } else {
+        btnDirHoriz.click();
+      }
+
+      const tocSelect = document.getElementById('toc-select') as HTMLSelectElement;
+      tocSelect.addEventListener('change', (e) => {
+        const targetId = (e.target as HTMLSelectElement).value;
+        if (!targetId) return;
+
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          const isVertical = paper.classList.contains('writing-vertical');
+          if (isVertical) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+          } else {
+            const yOffset = -90;
+            const y = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        }
+        tocSelect.value = '';
+      });
+    </script>
+
+    <style>
+      :global(body) {
+        font-family: 'Noto Serif JP', '游明朝', 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+        line-height: 2.0;
+        background-color: #FAF6F0;
+        color: #3b3531;
+        transition: background-color 0.3s ease;
+      }
+
+      .story-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.88rem;
+        color: #8a7a75;
+        margin-bottom: 14px;
+        font-family: 'M PLUS Rounded 1c', sans-serif;
+      }
+      .story-breadcrumb a {
+        color: var(--rose);
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .story-breadcrumb a:hover {
+        text-decoration: underline;
+      }
+
+      .story-page-wrapper {
+        max-width: 780px;
+        margin: 88px auto 80px;
+        padding: 0 16px;
+        box-sizing: border-box;
+        transition: max-width 0.3s ease;
+      }
+
+      .story-page-wrapper.vertical-wrapper {
+        max-width: 95vw;
+        margin-top: 85px;
+        margin-bottom: 40px;
+      }
+
+      .reader-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+        border: 1px solid rgba(220, 210, 200, 0.4);
+        border-radius: 20px;
+        padding: 12px 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(92, 82, 78, 0.03);
+      }
+      .toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .toolbar-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #8a7a75;
+        letter-spacing: 0.5px;
+      }
+      .toolbar-btn {
+        background: #fdfcfb;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        color: #5c524e;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+      }
+      .toolbar-btn:hover {
+        border-color: var(--rose);
+        color: var(--rose);
+      }
+      .toolbar-btn.active {
+        background-color: var(--rose);
+        border-color: var(--rose);
+        color: white;
+      }
+
+      .theme-btn.light { background: #ffffff; color: #333; }
+      .theme-btn.sepia { background: #FAF6ED; color: #3c3028; border-color: #e5dac9; }
+      .theme-btn.dark { background: #1e1b18; color: #d2c8c0; border-color: #3b3531; }
+      .theme-btn.active {
+        box-shadow: 0 0 0 2px var(--rose);
+      }
+
+      .toc-container {
+        margin-bottom: 25px;
+        text-align: center;
+      }
+      .toc-dropdown {
+        width: 100%;
+        max-width: 340px;
+        padding: 10px 20px;
+        border-radius: 20px;
+        border: 1px solid rgba(220, 210, 200, 0.5);
+        background-color: white;
+        color: #5c524e;
+        font-family: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.85rem;
+        outline: none;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        transition: border-color 0.2s;
+      }
+      .toc-dropdown:focus {
+        border-color: var(--rose);
+      }
+
+      .book-paper {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 50px 60px;
+        box-shadow: 0 10px 30px rgba(92, 82, 78, 0.05);
+        border: 1px solid rgba(220, 210, 200, 0.4);
+        transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+      }
+
+      .book-paper.theme-light { background: #ffffff; color: #3b3531; }
+      .book-paper.theme-sepia { background: #FAF6ED; color: #3c3028; border-color: #e5dac9; }
+      .book-paper.theme-dark { background: #1e1b18; color: #d2c8c0; border-color: #322b27; }
+
+      .book-paper.theme-dark .book-title { color: #f2ece4; }
+      .book-paper.theme-dark .chapter-title { color: #f2ece4; }
+      .book-paper.theme-dark .book-subtitle { color: #a4918a; }
+      .book-paper.theme-dark .series-continue-note { color: #a4918a; }
+      .book-paper.theme-dark .tag-badge { background: #2b2724; color: #b0a29a; border-color: #403834; }
+      .book-paper.theme-dark .chapter-separator { background: linear-gradient(to right, rgba(80, 70, 60, 0), rgba(80, 70, 60, 0.4) 50%, rgba(80, 70, 60, 0)); }
+      .book-paper.theme-dark .book-header { border-color: rgba(80, 70, 60, 0.4); }
+      .book-paper.theme-dark .tags-section { border-color: rgba(80, 70, 60, 0.4); }
+
+      .book-paper.size-small { font-size: 0.95rem; }
+      .book-paper.size-medium { font-size: 1.1rem; }
+      .book-paper.size-large { font-size: 1.25rem; }
+
+      .book-header {
+        text-align: center;
+        border-bottom: 2px dashed rgba(220, 210, 200, 0.5);
+        padding-bottom: 35px;
+        margin-bottom: 50px;
+      }
+      .book-title {
+        font-size: 2.4rem;
+        color: #2c2522;
+        margin: 0 0 15px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-shadow: none;
+      }
+      .book-subtitle {
+        font-size: 1.05rem;
+        color: #8a7a75;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+
+      .chapter-section {
+        margin-bottom: 48px;
+      }
+      .chapter-title {
+        font-size: 1.6rem;
+        color: #4a3c31;
+        margin: 0 0 25px;
+        font-weight: 700;
+        border-left: 5px solid var(--rose);
+        padding: 0 0 0 15px;
+        border-radius: 0;
+        box-shadow: none;
+        background: none;
+        text-align: left;
+        line-height: 1.3;
+        letter-spacing: 1px;
+      }
+
+      .chapter-illustration-wrapper {
+        margin: 30px 0;
+        text-align: center;
+      }
+      .chapter-illustration {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: inline-block;
+      }
+
+      .chapter-body {
+        font-size: inherit;
+        letter-spacing: 0.5px;
+        text-align: justify;
+      }
+      .story-p {
+        margin: 0 0 18px 0;
+        text-indent: 1em;
+        text-align: left;
+        color: inherit;
+      }
+      .story-p:empty {
+        height: 18px;
+      }
+
+      .series-continue-note {
+        text-align: center;
+        color: #8a7a75;
+        font-size: 0.95rem;
+        letter-spacing: 2px;
+        margin: 24px 0 0;
+      }
+
+      .chapter-separator {
+        border: none;
+        height: 1px;
+        background: linear-gradient(to right, rgba(220, 210, 200, 0), rgba(220, 210, 200, 0.6) 50%, rgba(220, 210, 200, 0));
+        margin: 50px 0;
+      }
+
+      .tags-section {
+        margin-top: 50px;
+        border-top: 2px dashed rgba(220, 210, 200, 0.5);
+        padding-top: 30px;
+      }
+      .tags-title {
+        font-size: 1.25rem;
+        color: #5c524e;
+        margin: 0 0 15px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        border-radius: 0;
+        text-align: left;
+        font-weight: 700;
+      }
+      .tags-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tag-badge {
+        display: inline-block;
+        background: #f5ece3;
+        color: #7d6b63;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(220, 210, 200, 0.3);
+      }
+      .tag-badge:hover {
+        background-color: var(--rose);
+        color: white;
+        border-color: var(--rose);
+      }
+
+      .book-paper.writing-vertical {
+        writing-mode: vertical-rl;
+        height: 72vh;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 50px 40px;
+        white-space: nowrap;
+        text-orientation: mixed;
+        border-radius: 12px;
+      }
+      .book-paper.writing-vertical .book-header {
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+        border-bottom: none;
+        border-left: 2px dashed rgba(220, 210, 200, 0.5);
+        padding-bottom: 0;
+        padding-left: 35px;
+        margin-bottom: 0;
+        margin-left: 50px;
+        white-space: normal;
+      }
+      .book-paper.writing-vertical .book-title {
+        font-size: 2.1rem;
+        line-height: 1.3;
+        margin-left: 10px;
+        height: 80%;
+        display: inline-block;
+      }
+      .book-paper.writing-vertical .book-subtitle {
+        font-size: 0.95rem;
+        display: inline-block;
+        height: 60%;
+        margin-top: 10px;
+      }
+      .book-paper.writing-vertical .chapter-section {
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+        margin-bottom: 0;
+        margin-left: 60px;
+        white-space: normal;
+      }
+      .book-paper.writing-vertical .chapter-title {
+        border-left: none;
+        border-top: 5px solid var(--rose);
+        padding-left: 0;
+        padding-top: 15px;
+        margin-bottom: 0;
+        margin-left: 25px;
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+        font-size: 1.4rem;
+      }
+      .book-paper.writing-vertical .chapter-body {
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+      }
+      .book-paper.writing-vertical .story-p {
+        margin: 0 16px 0 0;
+        line-height: 2.2;
+      }
+      .book-paper.writing-vertical .chapter-illustration-wrapper {
+        display: inline-block;
+        height: 100%;
+        margin: 0 40px;
+        vertical-align: top;
+      }
+      .book-paper.writing-vertical .chapter-illustration {
+        height: 55vh;
+        width: auto;
+        max-height: 100%;
+        max-width: none;
+      }
+      .book-paper.writing-vertical .series-continue-note {
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+        margin: 0 30px;
+      }
+      .book-paper.writing-vertical .chapter-separator {
+        display: inline-block;
+        height: 100%;
+        width: 1px;
+        border: none;
+        background: linear-gradient(to bottom, rgba(220, 210, 200, 0), rgba(220, 210, 200, 0.6) 50%, rgba(220, 210, 200, 0));
+        margin: 0 45px;
+      }
+      .book-paper.writing-vertical .tags-section {
+        display: inline-block;
+        height: 100%;
+        vertical-align: top;
+        border-top: none;
+        border-left: 2px dashed rgba(220, 210, 200, 0.5);
+        padding-top: 0;
+        padding-left: 30px;
+        margin-top: 0;
+        margin-left: 40px;
+        white-space: normal;
+      }
+      .book-paper.writing-vertical .tags-title {
+        font-size: 1.15rem;
+        margin-bottom: 20px;
+      }
+      .book-paper.writing-vertical .tags-list {
+        writing-mode: horizontal-tb;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      @media (max-width: 768px) {
+        .book-paper {
+          padding: 28px 18px;
+        }
+        .book-title {
+          font-size: 1.65rem;
+        }
+        .chapter-title {
+          font-size: 1.3rem;
+        }
+        .chapter-body {
+          font-size: 1rem;
+        }
+        .story-page-wrapper {
+          margin-top: 76px;
+          padding: 0 12px;
+        }
+        .reader-toolbar {
+          padding: 10px 12px;
+          border-radius: 15px;
+          justify-content: center;
+        }
+      }
+
+      .story-footer-actions {
+        text-align: center;
+        margin: 36px 0 20px;
+        font-family: 'M PLUS Rounded 1c', sans-serif;
+      }
+      .back-to-literature-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.98rem;
+        background-color: white;
+        padding: 12px 28px;
+        border-radius: 30px;
+        border: 1.5px solid rgba(78, 172, 153, 0.28);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        transition: all 0.25s ease;
+      }
+      .back-to-literature-link:hover {
+        background-color: var(--teal);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(78, 172, 153, 0.2);
+      }
+    </style>
+</Layout>

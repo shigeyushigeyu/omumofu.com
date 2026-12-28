@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import AppBar from "../components/shared/AppBar.astro";
 import "../styles/common.css";
 
-import { BUSINESSWOMAN_STORY, LITERATURE_SHELVES } from "../data/literatureThemes";
+import { OFFICELADY_STORY, LITERATURE_SHELVES } from "../data/literatureThemes";
 import { LiteraturePortalInteractive } from "../components/react/literature/LiteraturePortalInteractive";
 
 const pageTitle = "おむつ文庫";
@@ -16,7 +16,7 @@ const pageDescription =
   title={pageTitle}
   description={pageDescription}
   image="/assets/images/literature.webp"
-  dateModified={BUSINESSWOMAN_STORY.publishedAt}
+  dateModified={OFFICELADY_STORY.publishedAt}
   breadcrumbs={[
     { name: "おむもふ", url: "/" },
     { name: "おむつ文庫", url: "/literature" },
@@ -35,11 +35,11 @@ const pageDescription =
     </p>
 
     <div class="gallery-update-info">
-      <time datetime={BUSINESSWOMAN_STORY.publishedAt} class="update-date">
-        2026/12/18更新
+      <time datetime={OFFICELADY_STORY.publishedAt} class="update-date">
+        2026/12/28更新
       </time>
       <span class="update-detail">
-        ひとくち物語「{BUSINESSWOMAN_STORY.title}」（全{BUSINESSWOMAN_STORY.chapterCount}章）
+        おむもふ夢綴り「{OFFICELADY_STORY.title}」（第{OFFICELADY_STORY.chapterCount}章公開）
       </span>
     </div>
 
@@ -52,7 +52,7 @@ const pageDescription =
   <!-- 書棚（テーマ）＆ピックアップ作品メインコンテナ -->
   <main class="literature-portal-container">
     <LiteraturePortalInteractive
-      featuredStoryId={BUSINESSWOMAN_STORY.id}
+      featuredStoryId={OFFICELADY_STORY.id}
       client:load
     />
 
