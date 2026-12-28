@@ -224,6 +224,14 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     imageIds: ["001", "002", "003", "004", "005", "006", "007"],
   },
   {
+    id: "officelady",
+    title: "OL・オフィスレディ",
+    desc: "きちんとしたオフィス制服の下にこっそり穿いた、ひみつのおむつ姿にドキドキしちゃうお写真だよ。",
+    emoji: "💼",
+    coverImage: "001",
+    imageIds: ["001", "002"],
+  },
+  {
     id: "pastelcute",
     title: "パステルキュート",
     desc: "ふんわり甘いパステルピンクとリボンに包まれた、とびきりキュートなおむつ姿のお写真だよ。",
