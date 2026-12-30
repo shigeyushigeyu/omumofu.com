@@ -71,12 +71,14 @@ export const OFFICELADY_STORY: LiteratureStory = {
   desc: "今日もまた、この感覚と一緒に出勤してきた——。デスクで資料を開くフリをしながら、スカートの下に抱える大人用おむつのひみつと、落ち着かないのにやめられない午後の気持ちを綴る連載物語。",
   url: "/literature/officelady",
   coverImage: "/assets/images/literature/officelady/001.webp",
-  chapterCount: 1,
+  chapterCount: 2,
   tags: ["社会人ABDL", "オフィス勤務", "OL", "ひみつ", "挿絵つき"],
-  publishedAt: "2026-12-28",
+  publishedAt: "2026-12-29",
   illustrations: [
     { chapterIndex: 0, chapterTitle: "第1章：出勤とひみつの感触（挿絵1）", imagePath: "/assets/images/literature/officelady/001.webp" },
     { chapterIndex: 0, chapterTitle: "第1章：出勤とひみつの感触（挿絵2）", imagePath: "/assets/images/literature/officelady/002.webp" },
+    { chapterIndex: 1, chapterTitle: "第2章：午後三時のアクシデント（挿絵1）", imagePath: "/assets/images/literature/officelady/003.webp" },
+    { chapterIndex: 1, chapterTitle: "第2章：午後三時のアクシデント（挿絵2）", imagePath: "/assets/images/literature/officelady/004.webp" },
   ],
 };
 

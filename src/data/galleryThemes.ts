@@ -229,7 +229,7 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     desc: "きちんとしたオフィス制服の下にこっそり穿いた、ひみつのおむつ姿にドキドキしちゃうお写真だよ。",
     emoji: "💼",
     coverImage: "001",
-    imageIds: ["001", "002"],
+    imageIds: ["001", "002", "003", "004"],
   },
   {
     id: "pastelcute",
@@ -245,7 +245,7 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     desc: "ふんわり甘いパステルピンクの空間と、首輪やハーネスの背徳感が混ざり合うドキドキのお写真だよ。",
     emoji: "🖤",
     coverImage: "001",
-    imageIds: ["001", "002", "003"],
+    imageIds: ["001", "002", "003", "004"],
   },
   {
     id: "pastelgirl",
