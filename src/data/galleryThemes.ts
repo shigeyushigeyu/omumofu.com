@@ -229,7 +229,7 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     desc: "きちんとしたオフィス制服の下にこっそり穿いた、ひみつのおむつ姿にドキドキしちゃうお写真だよ。",
     emoji: "💼",
     coverImage: "001",
-    imageIds: ["001", "002", "003", "004"],
+    imageIds: ["001", "002", "003", "004", "005", "006", "007", "008"],
   },
   {
     id: "pastelcute",
@@ -246,6 +246,14 @@ export const GALLERY_THEMES: GalleryTheme[] = [
     emoji: "🖤",
     coverImage: "001",
     imageIds: ["001", "002", "003", "004", "005"],
+  },
+  {
+    id: "pastelcuteloli",
+    title: "パステルキュート・ロリ",
+    desc: "ふんわりパステルピンクのお部屋で、かわいいフリルおむつに包まれた愛らしいお写真だよ。",
+    emoji: "🍼",
+    coverImage: "003",
+    imageIds: ["001", "002", "003", "004"],
   },
   {
     id: "pastelgirl",
@@ -304,6 +312,14 @@ export const GALLERY_THEMES: GalleryTheme[] = [
       "040",
       "041",
     ],
+  },
+  {
+    id: "pastellolibdsm",
+    title: "パステル・ロリBDSM",
+    desc: "ゆめかわいいパステル空間とフリルおむつに、目隠しやハーネスの拘束感が重なる背徳的なお写真だよ。",
+    emoji: "🔒",
+    coverImage: "008",
+    imageIds: ["001", "002", "003", "004", "005", "006", "007", "008"],
   },
   {
     id: "pleatedskirt",
